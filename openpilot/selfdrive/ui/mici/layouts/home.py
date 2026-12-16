@@ -13,12 +13,15 @@ from openpilot.system.ui.widgets.layouts import HBoxLayout
 from openpilot.system.ui.widgets.icon_widget import IconWidget
 from openpilot.system.ui.widgets.label import UnifiedLabel, gui_label
 from openpilot.system.ui.lib.application import gui_app, FontWeight, MousePos, TextAlignment, TextAlignmentVertical
+from openpilot.selfdrive.ui.lib.driving_model import active_driving_model_name, format_driving_model_label
 from openpilot.selfdrive.ui.ui_state import ui_state, ChestnutState, live_params
 from openpilot.common.version import RELEASE_BRANCHES
 
 HEAD_BUTTON_FONT_SIZE = 40
 HOME_PADDING = 8
 ALERTS_ZONE_WIDTH = 180
+MODEL_LABEL_FONT_SIZE = 28
+MODEL_REFRESH_INTERVAL = 10.0
 
 NetworkType = log.DeviceState.NetworkType
 
@@ -133,6 +136,8 @@ class MiciHomeLayout(Widget):
     self._is_pressed_prev = False
 
     self._version_text = self._get_version_text()
+    self._last_model_refresh = time.monotonic()
+    self._model_text = self._get_model_text()
 
     self._experimental_icon = IconWidget("icons_mici/experimental_mode.png", (48, 48))
     self._usb_icon = IconWidget("icons_mici/usb.png", (62, 40))
@@ -162,8 +167,16 @@ class MiciHomeLayout(Widget):
     self._date_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
     self._branch_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, scroll=True)
     self._version_commit_label = UnifiedLabel("", font_size=36, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, max_width=480, wrap_text=False)
+    self._model_label = UnifiedLabel("", font_size=MODEL_LABEL_FONT_SIZE, text_color=rl.GRAY, font_weight=FontWeight.ROMAN, scroll=True)
+
+  def show_event(self):
+    super().show_event()
+    self._refresh_model_text()
 
   def _update_state(self):
+    if time.monotonic() - self._last_model_refresh >= MODEL_REFRESH_INTERVAL:
+      self._refresh_model_text()
+
     if self.is_pressed and not self._is_pressed_prev:
       self._mouse_down_t = time.monotonic()
     elif not self.is_pressed and self._is_pressed_prev:
@@ -214,16 +227,28 @@ class MiciHomeLayout(Widget):
 
     return DISPLAY_VERSION, branch, commit[:7], date_str
 
+  def _refresh_model_text(self):
+    self._last_model_refresh = time.monotonic()
+    self._model_text = self._get_model_text()
+
+  def _get_model_text(self) -> str:
+    chestnut_available = ui_state.chestnut_state in (ChestnutState.READY, ChestnutState.ACTIVE)
+    return format_driving_model_label(active_driving_model_name(chestnut_available=chestnut_available))
+
   def _render(self, _):
     # TODO: why is there extra space here to get it to be flush?
     text_pos = rl.Vector2(self.rect.x - 2 + HOME_PADDING, self.rect.y - 16)
     self._openpilot_label.set_position(text_pos.x, text_pos.y)
     self._openpilot_label.render()
 
+    version_y = text_pos.y + self._openpilot_label.font_size + 16
+    commit_y = version_y + self._date_label.font_size + 7
+    model_x = text_pos.x
+
     if self._version_text is not None:
       # release branch
       release_branch = self._version_text[1] in RELEASE_BRANCHES
-      version_pos = rl.Rectangle(text_pos.x, text_pos.y + self._openpilot_label.font_size + 16, 100, 44)
+      version_pos = rl.Rectangle(text_pos.x, version_y, 100, 44)
       self._version_label.set_text(self._version_text[0])
       self._version_label.set_position(version_pos.x, version_pos.y)
       self._version_label.render()
@@ -240,8 +265,16 @@ class MiciHomeLayout(Widget):
       if not release_branch:
         # 2nd line
         self._version_commit_label.set_text(self._version_text[2])
-        self._version_commit_label.set_position(version_pos.x, version_pos.y + self._date_label.font_size + 7)
+        self._version_commit_label.set_position(version_pos.x, commit_y)
         self._version_commit_label.render()
+        model_x = version_pos.x + self._version_commit_label.text_width + 20
+
+    model_max_width = max(0, int(self.rect.x + self.rect.width - HOME_PADDING - model_x))
+    model_y = commit_y + (self._version_commit_label.font_size - self._model_label.font_size) / 2
+    self._model_label.set_max_width(model_max_width)
+    self._model_label.set_text(self._model_text)
+    self._model_label.set_position(model_x, model_y)
+    self._model_label.render()
 
     # ***** Center-aligned bottom section icons *****
     usb_connected = ui_state.usb_connected

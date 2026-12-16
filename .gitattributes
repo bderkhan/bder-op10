@@ -14,3 +14,19 @@ openpilot/selfdrive/modeld/models/big_*_tinygrad.pkl filter=lfs diff=lfs merge=l
 
 openpilot/selfdrive/car/tests/test_models_segs.txt filter=lfs diff=lfs merge=lfs -text
 openpilot/common/hardware/comma/updater filter=lfs diff=lfs merge=lfs -text
+
+# tinygrad/rednose docs assets: regular blobs, not LFS (comma's HF bucket lacks them;
+# they are docs/examples/test files, small, and fine as plain git objects)
+rednose_repo/examples/kinematic_kf.png -filter -diff -merge -text
+tinygrad_repo/docs/favicon.svg -filter -diff -merge -text
+tinygrad_repo/docs/logo_tiny_dark.svg -filter -diff -merge -text
+tinygrad_repo/docs/logo_tiny_light.svg -filter -diff -merge -text
+tinygrad_repo/docs/showcase/yolov8_showcase_image.png -filter -diff -merge -text
+tinygrad_repo/docs/tinygrad_vs_others.png -filter -diff -merge -text
+tinygrad_repo/examples/sdxl_seed0.png -filter -diff -merge -text
+tinygrad_repo/examples/stable_diffusion_seed0.png -filter -diff -merge -text
+tinygrad_repo/examples/tinychat/assets/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/webfonts/fa-solid-900.ttf -filter -diff -merge -text
+tinygrad_repo/examples/tinychat/favicon.svg -filter -diff -merge -text
+tinygrad_repo/extra/usbgpu/tbgpu/installer/Shared/tiny_icon.icon/Assets/tiny.svg -filter -diff -merge -text
+tinygrad_repo/test/models/waifu2x/input.png -filter -diff -merge -text
+tinygrad_repo/test/models/waifu2x/output.png -filter -diff -merge -text

@@ -118,7 +118,14 @@ def tici_panda_serial(firmware: Path) -> str | None:
       return None
     signature = handle.controlRead(Panda.REQUEST_IN, 0xd3, 0, 0, 64) + handle.controlRead(Panda.REQUEST_IN, 0xd4, 0, 0, 64)
     if signature != Panda.get_signature_from_firmware(firmware):
-      raise RuntimeError("Tici Panda firmware does not match this build")
+      # wire protocol is fine but the firmware is from a different build of this
+      # tree: reflash it too, instead of failing forever
+      cloudlog.warning("Tici Panda firmware does not match this build, flashing expected firmware")
+      now = time.monotonic()
+      if now - tici_flash_last_attempt > 30.0:
+        tici_flash_last_attempt = now
+        flash_tici_panda(firmware)
+      return None
   finally:
     handle.close()
     context.close()

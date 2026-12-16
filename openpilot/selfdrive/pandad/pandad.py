@@ -51,6 +51,42 @@ def flash_panda() -> None:
   cloudlog.warning("done flashing panda")
 
 
+tici_flash_last_attempt = -30.0
+
+
+def flash_tici_panda(firmware: Path) -> bool:
+  """Flash the internal tici F4 panda from any state. Returns True on success."""
+  bootstub = firmware.parent / "bootstub.panda.bin"
+  try:
+    cloudlog.warning("tici panda: recovering into DFU")
+    HARDWARE.recover_internal_panda()
+    if not Panda.wait_for_dfu(None, timeout=10):
+      cloudlog.warning("tici panda didn't enter DFU")
+      return False
+
+    with PandaDFU(None) as dfu:
+      if bootstub.is_file():
+        dfu.recover(fn=bootstub)
+      else:
+        cloudlog.warning("tici panda bootstub image missing, using default")
+        dfu.recover()
+
+    if not Panda.wait_for_panda(None, timeout=10):
+      cloudlog.warning("tici panda didn't come back as bootstub")
+      return False
+
+    with Panda(cli=False) as p:
+      p.flash(fn=firmware)
+
+    HARDWARE.reset_internal_panda()
+    cloudlog.warning("done flashing tici panda")
+    return True
+  except Exception:
+    cloudlog.exception("tici panda flash failed")
+    HARDWARE.reset_internal_panda()
+    return False
+
+
 def tici_panda_serial(firmware: Path) -> str | None:
   # USB may take several seconds to enumerate. Pin the internal device rather
   # than claiming an arbitrary Panda that happens to be attached.
@@ -71,7 +107,15 @@ def tici_panda_serial(firmware: Path) -> str | None:
     expected = struct.pack("<II", compute_version_hash(source / "board/health.h"),
                            compute_version_hash(Path(INCLUDE_PATH) / "opendbc/safety/can.h"))
     if bootstub or versions != expected:
-      raise RuntimeError("Tici Panda firmware has a different wire protocol")
+      # old or bootstub tici firmware: flash what this build ships instead of
+      # failing forever. Rate-limit so a failing flash doesn't hammer DFU.
+      global tici_flash_last_attempt
+      cloudlog.warning(f"Tici Panda firmware mismatch (bootstub={bootstub}), flashing expected firmware")
+      now = time.monotonic()
+      if now - tici_flash_last_attempt > 30.0:
+        tici_flash_last_attempt = now
+        flash_tici_panda(firmware)
+      return None
     signature = handle.controlRead(Panda.REQUEST_IN, 0xd3, 0, 0, 64) + handle.controlRead(Panda.REQUEST_IN, 0xd4, 0, 0, 64)
     if signature != Panda.get_signature_from_firmware(firmware):
       raise RuntimeError("Tici Panda firmware does not match this build")

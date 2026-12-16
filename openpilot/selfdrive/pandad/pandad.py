@@ -126,6 +126,12 @@ def main() -> None:
           continue
         args.append(serial)
       else:
+        # a missing Panda is not fatal: like a normal install, the device
+        # stays usable (offroad UI up) and we retry until one appears
+        if not Panda.wait_for_panda(None, timeout=5):
+          time.sleep(5)
+          continue
+
         HARDWARE.reset_internal_panda()
         if not panda_ready():
           flash_panda()
@@ -137,8 +143,7 @@ def main() -> None:
       process.wait()
     except Exception:
       cloudlog.exception("pandad.uncaught_exception")
-      if tici:
-        time.sleep(1)
+      time.sleep(1 if tici else 5)
 
 
 if __name__ == "__main__":

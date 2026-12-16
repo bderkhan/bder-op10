@@ -29,11 +29,6 @@ AddOption('--minimal',
           dest='extras',
           default=(not COMMA_HARDWARE and not release),
           help='the minimum build to run openpilot. no tests, tools, etc.')
-AddOption('--installers',
-          action='store_true',
-          dest='installers',
-          default=False,
-          help='build device installers')
 
 submodule_python_paths = [
   Dir("#").abspath,

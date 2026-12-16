@@ -3,7 +3,7 @@ from pathlib import Path
 
 Import('env', 'arch', 'common')
 
-if (GetOption('extras') or GetOption('installers')) and arch == "comma_arm64":
+if GetOption('extras') and arch == "comma_arm64":
   # build installers
   raylib_dir = Path(importlib.util.find_spec("raylib").submodule_search_locations[0]) / "install"
   raylib_env = env.Clone()
@@ -19,10 +19,6 @@ if (GetOption('extras') or GetOption('installers')) and arch == "comma_arm64":
     ("openpilot_test", f"{release}-staging"),
     ("openpilot_nightly", "nightly"),
     ("openpilot_internal", "nightly-dev"),
-    ("bder_c3", "bder-c3"),
-    ("bder_star", "bder-star"),
-    ("bder_op10", "bder-op10"),
-    ("bder_sunny10", "bder-sunny10"),
   ]
 
   cont = raylib_env.Command("installer/continue_openpilot.o", "installer/continue_openpilot.sh",

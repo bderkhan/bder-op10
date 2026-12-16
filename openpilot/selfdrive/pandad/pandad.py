@@ -173,6 +173,14 @@ def main() -> None:
       if tici:
         serial = tici_panda_serial(tici_firmware)
         if serial is None:
+          # panda absent, wedged, or parked in DFU: periodically run the
+          # recovery (GPIO reset / DFU flash) instead of retrying silently
+          global tici_flash_last_attempt
+          now = time.monotonic()
+          if now - tici_flash_last_attempt > 30.0:
+            tici_flash_last_attempt = now
+            cloudlog.warning("tici panda not connecting, running recovery")
+            flash_tici_panda(tici_firmware)
           time.sleep(1)
           continue
         args.append(serial)

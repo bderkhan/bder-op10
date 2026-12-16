@@ -3,8 +3,21 @@ import fcntl
 import ctypes
 from functools import cache
 
+def _ensure_exported(pin: int) -> bool:
+  # on the upstream-style AGNOS the SoC pins don't come pre-exported in
+  # sysfs: exporting on demand makes direction/value writes work
+  if not os.path.isdir(f"/sys/class/gpio/gpio{pin}"):
+    try:
+      with open("/sys/class/gpio/export", 'wb') as f:
+        f.write(f"{pin}\n".encode())
+    except Exception as e:
+      print(f"Failed to export gpio {pin}: {e}")
+      return False
+  return True
+
 def gpio_init(pin: int, output: bool) -> None:
   try:
+    _ensure_exported(pin)
     with open(f"/sys/class/gpio/gpio{pin}/direction", 'wb') as f:
       f.write(b"out" if output else b"in")
   except Exception as e:
@@ -12,6 +25,7 @@ def gpio_init(pin: int, output: bool) -> None:
 
 def gpio_set(pin: int, high: bool) -> None:
   try:
+    _ensure_exported(pin)
     with open(f"/sys/class/gpio/gpio{pin}/value", 'wb') as f:
       f.write(b"1" if high else b"0")
   except Exception as e:

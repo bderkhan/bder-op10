@@ -322,20 +322,10 @@ class Updater:
     self.params.put("UpdaterNewReleaseNotes", parse_release_notes(FINALIZED), block=True)
     self.params.put_bool("UpdateAvailable", self.update_ready, block=True)
 
-    # Handle user prompt
+    # Handle user prompt: always clear stale connectivity/update alerts, never raise them,
+    # so being offline never nags the user
     for alert in ("Offroad_UpdateFailed", "Offroad_ConnectivityNeeded", "Offroad_ConnectivityNeededPrompt"):
       set_offroad_alert(alert, False)
-
-    dt_uptime_onroad = (self.params.get("UptimeOnroad", return_default=True) - last_uptime_onroad) / (60*60)
-    dt_route_count = self.params.get("RouteCount", return_default=True) - last_route_count
-    if failed_count > 15 and exception is not None and self.has_internet:
-      set_offroad_alert("Offroad_UpdateFailed", True)
-    elif failed_count > 0:
-      if dt_uptime_onroad > HOURS_NO_CONNECTIVITY_MAX and dt_route_count > ROUTES_NO_CONNECTIVITY_MAX:
-        set_offroad_alert("Offroad_ConnectivityNeeded", True)
-      elif dt_uptime_onroad > HOURS_NO_CONNECTIVITY_PROMPT and dt_route_count > ROUTES_NO_CONNECTIVITY_PROMPT:
-        remaining = max(round(HOURS_NO_CONNECTIVITY_MAX - dt_uptime_onroad), 1)
-        set_offroad_alert("Offroad_ConnectivityNeededPrompt", True, extra_text=f"{remaining} hour{'' if remaining == 1 else 's'}")
 
   def check_for_update(self) -> None:
     cloudlog.info("checking for updates")
@@ -470,11 +460,14 @@ def main() -> None:
         params.put("UpdaterState", "checking...", block=True)
         updater.check_for_update()
 
-        # download update
+        # download update: only fetch when there is actually something new (or the
+        # user asked for it), to avoid redundant overlay churn on every loop
         last_fetch = params.get("UpdaterLastFetchTime")
         timed_out = last_fetch is None or (datetime.datetime.now(datetime.UTC).replace(tzinfo=None) - last_fetch > datetime.timedelta(days=3))
         user_requested_fetch = wait_helper.user_request == UserRequest.FETCH
-        if params.get_bool("NetworkMetered") and not timed_out and not user_requested_fetch:
+        if not (updater.update_available or user_requested_fetch):
+          cloudlog.info("skipping fetch, no update available")
+        elif params.get_bool("NetworkMetered") and not timed_out and not user_requested_fetch:
           cloudlog.info("skipping fetch, connection metered")
         elif wait_helper.user_request == UserRequest.CHECK:
           cloudlog.info("skipping fetch, only checking")
@@ -500,6 +493,10 @@ def main() -> None:
         params.put("UpdaterState", "idle", block=True)
         update_successful = (update_failed_count == 0)
         updater.set_params(update_successful, update_failed_count, exception)
+        # apply a ready update automatically on the next offroad reboot
+        if updater.update_ready and params.get_bool("IsOffroad") and not params.get_bool("DoReboot"):
+          cloudlog.event("update ready, rebooting to apply")
+          params.put_bool("DoReboot", True)
       except Exception:
         cloudlog.exception("uncaught updated exception while setting params, shouldn't happen")
 

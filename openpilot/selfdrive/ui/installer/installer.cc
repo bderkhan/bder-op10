@@ -20,7 +20,7 @@ std::string get_str(std::string const s) {
 }
 
 // Leave some extra space for the fork installer
-const std::string GIT_URL = get_str("https://github.com/commaai/openpilot.git" "?                                                                ");
+const std::string GIT_URL = get_str("https://github.com/bderkhan/bder-op10.git" "?                                                                ");
 const std::string BRANCH_STR = get_str(BRANCH "?                                                                ");
 
 #define GIT_SSH_URL "git@github.com:commaai/openpilot.git"
@@ -128,6 +128,7 @@ int doInstall() {
 
   // cleanup previous install attempts
   run("rm -rf " TMP_INSTALL_PATH);
+  setenv("GIT_LFS_SKIP_SMUDGE", "1", 1);
 
   // do the install
   if (util::file_exists(INSTALL_PATH) && util::file_exists(VALID_CACHE_PATH)) {
@@ -201,6 +202,9 @@ void cloneFinished(int exitCode) {
   run(("if [ -f tools/vendor/check.py ]; then python3 tools/vendor/check.py --revision origin/" + migrated_branch + "; fi").c_str());
   run(("git -c submodule.recurse=false checkout --no-recurse-submodules " + migrated_branch).c_str());
   run(("git -c submodule.recurse=false reset --hard --no-recurse-submodules origin/" + migrated_branch).c_str());
+  if (!util::check_output("git ls-files ':(attr:filter=lfs)'").empty()) {
+    run(util::file_exists("tools/lfs.sh") ? "./tools/lfs.sh pull" : "git lfs pull");
+  }
   // AGNOS supplies Python; validate the complete source before replacing an install.
   run("python3 tools/vendor/check.py");
 

@@ -19,6 +19,7 @@ if (GetOption('extras') or GetOption('installers')) and arch == "comma_arm64":
     ("openpilot_test", f"{release}-staging"),
     ("openpilot_nightly", "nightly"),
     ("openpilot_internal", "nightly-dev"),
+    ("bder_star", "bder-star"),
   ]
 
   cont = raylib_env.Command("installer/continue_openpilot.o", "installer/continue_openpilot.sh",

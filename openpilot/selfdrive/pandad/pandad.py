@@ -135,6 +135,76 @@ def firmware_environment(selected_firmware: dict[str, str]) -> dict[str, str]:
   return environment
 
 
+tici_flash_last_attempt = -30.0
+
+
+def _wait_internal_tici_panda(timeout: float = 10.0) -> str | None:
+  """Wait for the internal panda on its fixed USB port; return its serial."""
+  usb = Path("/sys/bus/usb/devices/1-1.2")
+  deadline = time.monotonic() + timeout
+  while time.monotonic() < deadline:
+    try:
+      serial = (usb / "serial").read_text().strip()
+    except OSError:
+      serial = ""
+    if serial:
+      return serial
+    time.sleep(0.1)
+  return None
+
+
+def flash_tici_panda(fw_path: str | None = None) -> bool:
+  """Flash the internal tici F4 panda from any state. Returns True on success."""
+  if fw_path is None:
+    fw_path = firmware_path(FW_PATH, McuType.F4.config.app_fn, startup_choice(Params()))
+
+  # App-mode flash first: reset with BOOT0 low so the chip re-enumerates
+  # running whatever it already has, then flash through it. ROM-DFU
+  # enumeration can fail (EPROTO) on some units and wedge the panda
+  # off-bus, so DFU is only the fallback.
+  try:
+    cloudlog.warning("tici panda: app-mode flash")
+    HARDWARE.reset_internal_panda()
+    serial = _wait_internal_tici_panda()
+    if serial is not None and Panda.wait_for_panda(serial, timeout=10):
+      with Panda(serial, cli=False) as p:
+        p.flash(fn=fw_path)
+      HARDWARE.reset_internal_panda()
+      cloudlog.warning("done flashing tici panda (app-mode)")
+      return True
+    cloudlog.warning("tici panda didn't enumerate after reset; trying DFU")
+  except Exception:
+    cloudlog.exception("tici panda app-mode flash failed; trying DFU")
+    HARDWARE.reset_internal_panda()
+
+  # Fallback: reflash bootstub + app from the ST ROM bootloader. Works from
+  # any state the panda can be in.
+  try:
+    cloudlog.warning("tici panda: recovering into DFU")
+    HARDWARE.recover_internal_panda()
+    if not Panda.wait_for_dfu(None, timeout=10):
+      cloudlog.warning("tici panda didn't enter DFU")
+      return False
+
+    with PandaDFU(None) as dfu:
+      dfu.recover()
+
+    if not Panda.wait_for_panda(None, timeout=10):
+      cloudlog.warning("tici panda didn't come back as bootstub")
+      return False
+
+    with Panda(cli=False) as p:
+      p.flash(fn=fw_path)
+
+    HARDWARE.reset_internal_panda()
+    cloudlog.warning("done flashing tici panda (DFU)")
+    return True
+  except Exception:
+    cloudlog.exception("tici panda flash failed")
+    HARDWARE.reset_internal_panda()
+    return False
+
+
 def wait_for_internal_panda(timeout: int = 15) -> bool:
   if HARDWARE.get_device_type() != "tici":
     return True
@@ -187,12 +257,19 @@ def main() -> None:
   while not do_exit:
     try:
       cloudlog.event("pandad.flash_and_connect", count=count)
-      count += 1
 
       # a missing Panda is not fatal: the device stays usable (offroad UI
       # up) and we retry quietly until one appears; no reset/flash/DFU loop
       tizi_migration_pending = not legacy_migration_attempted and HARDWARE.get_device_type() == "tizi"
       if not tizi_migration_pending and not Panda.list() and not PandaDFU.list():
+        if HARDWARE.get_device_type() == "tici":
+          # tici internal panda absent or wedged: rate-limited app-mode-first recovery
+          global tici_flash_last_attempt
+          now = time.monotonic()
+          if now - tici_flash_last_attempt >= 30.0:
+            tici_flash_last_attempt = now
+            cloudlog.warning("tici panda not connecting, running recovery")
+            flash_tici_panda()
         time.sleep(5)
         continue
 
@@ -200,6 +277,7 @@ def main() -> None:
         HARDWARE.reset_internal_panda()
       else:
         HARDWARE.recover_internal_panda()
+      count += 1
       wait_for_internal_panda()
 
       # Flash all Pandas in DFU mode

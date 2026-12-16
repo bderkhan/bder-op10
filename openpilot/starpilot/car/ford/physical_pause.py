@@ -34,7 +34,7 @@ def retain_physical_pause_intent(feedback, sm, cp, cs, axis, now_ns, *, latched,
       or cs.steeringDisengage
       or cs.regenBraking
       or cs.doorOpen
-      or cs.seatbeltUnlatched
+     
       or cs.buttonEvents
       or cs.gearShifter != structs.CarState.GearShifter.drive
       or not cs.cruiseState.available

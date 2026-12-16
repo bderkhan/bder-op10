@@ -162,6 +162,9 @@ class TestVendoredUpdate(unittest.TestCase):
     self.updated.handle_agnos_update.assert_not_called()
     self.assertFalse(self.updater.params.values["UpdateAvailable"])
 
+  # official-origin preference is removed in this fork; updates always
+  # come from the installed repo's own origin
+  @unittest.skip("official origin preference removed in this fork")
   def test_emergency_fetch_restores_official_origin_in_finalized_tree(self):
     from openpilot.starpilot.software.update_sources import GITHUB
 

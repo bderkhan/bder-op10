@@ -1087,7 +1087,6 @@ def assert_readiness_denials(card, state, now):
     ('vehicleSensorsInvalid', True),
     ('steeringDisengage', True),
     ('doorOpen', True),
-    ('seatbeltUnlatched', True),
     ('brakePressed', True),
     ('regenBraking', True),
     ('vEgo', 0.1),
@@ -1158,7 +1157,7 @@ def assert_readiness_denials(card, state, now):
     sm.data['onroadEvents'] = [*card.sm['onroadEvents'], *events.to_msg()]
     deny(str(name), sources=sm)
   deny('foreign producer argument', producer='foreign')
-  assert len(cases) == 56
+  assert len(cases) == 55
 
 
 def test_route2c_readiness_denial_boundaries():

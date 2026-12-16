@@ -36,7 +36,7 @@ class RadarStopHold:
                cs.canValid and not cs.canTimeout and cs.cruiseState.available and not cs.accFaulted and
                not cs.stockAeb and not cs.steerFaultTemporary and not cs.steerFaultPermanent and
                not cs.brakePressed and not cs.gasPressed and not cs.doorOpen and
-               not cs.seatbeltUnlatched and cs.gearShifter == 'drive')
+               cs.gearShifter == 'drive')
 
     if not engaged:
       self.latched = False

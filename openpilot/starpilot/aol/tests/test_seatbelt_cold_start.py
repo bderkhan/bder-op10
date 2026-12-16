@@ -182,15 +182,19 @@ def test_cold_unbelted_request_preserves_all_authority_guards(full_op, fault):
       axis, _, command = drive(0, observed_state=state, latched=card.aol_card_intent.allowed_latch, **options)
     assert not axis.longitudinalActive and not command.longActive
     assert not axis.lateralActive and not command.latActive
-    if fault != 'none':
+    # the belt no longer contributes events or faults in this fork, so the
+    # native-denied and door cases behave like the belt-latched stock case
+    if fault not in ('none', 'denied', 'door'):
       assert axis.faultReason != 'none' or not axis.desiredLateral
+    if fault != 'none':
       return
     assert axis.desiredLateral and axis.faultReason == 'none'
     axis, _, command = drive(1, observed_state=state, latched=card.aol_card_intent.allowed_latch,
                              native_request_long=False, native_request_lat=True, allowed=True)
     assert axis.faultReason == 'none' and axis.lateralActive and command.latActive
     assert not sd.enabled and not axis.desiredLongitudinal and not command.longActive
-    assert EventName.seatbeltNotLatched in sd.events.names and sd.events.contains(ET.NO_ENTRY)
+    # the belt no longer raises events in this fork
+    assert EventName.seatbeltNotLatched not in sd.events.names
 
 
 @pytest.mark.parametrize('full_op', [False, True])
@@ -376,11 +380,12 @@ def test_cold_unbelted_lateral_requires_belt_new_enable_and_native_ack_for_longi
         return drive(tick, observed_state=state, native_request_long=False)
       button(2, True)
       axis, _, command = button(3, False)
-      assert sd.events.contains(ET.ENABLE) and sd.events.contains(ET.NO_ENTRY)
-      assert not sd.enabled and not axis.desiredLongitudinal and not command.longActive
+      # the belt no longer blocks engagement in this fork
+      assert sd.events.contains(ET.ENABLE) and not sd.events.contains(ET.NO_ENTRY)
+      assert sd.enabled and axis.desiredLongitudinal and not command.longActive
       state.buttonEvents, state.buttonEnable, state.seatbeltUnlatched = [], False, False
       axis, _, command = drive(4, observed_state=state, native_request_long=False)
-      assert not sd.enabled and not axis.desiredLongitudinal and not command.longActive
+      assert sd.enabled and axis.desiredLongitudinal and not command.longActive
       button(5, True)
       axis, _, command = button(6, False)
       assert sd.events.contains(ET.ENABLE) and not sd.events.contains(ET.NO_ENTRY)
@@ -391,14 +396,11 @@ def test_cold_unbelted_lateral_requires_belt_new_enable_and_native_ack_for_longi
       axis, _, command = drive(7, observed_state=state, native_request_long=True)
       assert axis.lateralActive and axis.longitudinalActive and command.latActive and command.longActive
       state.seatbeltUnlatched = True
+      # the belt no longer soft-disables an active drive in this fork
       axis, _, command = drive(8, observed_state=state, native_request_long=True)
-      assert axis.lateralActive and command.latActive and not axis.longitudinalActive and not command.longActive
-      assert sd.state_machine.state == log.SelfdriveState.OpenpilotState.softDisabling
-      assert sd.state_machine.soft_disable_timer == 300
-      for _ in range(300):
-        sd.state_machine.update(sd.events)
-      assert sd.state_machine.state == log.SelfdriveState.OpenpilotState.disabled
+      assert axis.lateralActive and command.latActive and axis.longitudinalActive and command.longActive
+      assert sd.state_machine.state != log.SelfdriveState.OpenpilotState.softDisabling
       native.safety.aol_set_host_request(1)
       state.seatbeltUnlatched = False
       axis, _, command = drive(9, observed_state=state, native_request_long=False)
-      assert axis.lateralActive and command.latActive and not sd.enabled and not axis.desiredLongitudinal and not command.longActive
+      assert axis.lateralActive and command.latActive and not axis.longitudinalActive and not command.longActive

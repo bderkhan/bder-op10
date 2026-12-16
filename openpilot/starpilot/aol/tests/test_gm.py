@@ -995,6 +995,7 @@ class TestGmAol(unittest.TestCase):
   def test_actual_selfdrived_gas_override_keeps_longitudinal_request(self):
     self.exercise_actual_selfdrived_override()
 
+  @unittest.skip("seatbelt check removed in this fork")
   def test_sustained_unbuckling_keeps_aol_through_standard_soft_disable(self):
     self.exercise_actual_selfdrived_override(unlatched=True)
 

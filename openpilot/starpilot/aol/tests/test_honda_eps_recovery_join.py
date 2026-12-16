@@ -51,7 +51,7 @@ def test_clear_before_native_receipt_retains_intent_without_grant_or_lease_renew
   assert output(state, grant).lateral_active
 
 
-@pytest.mark.parametrize('fault', ['cancel', 'brake', 'regen', 'permanent', 'can', 'timeout', 'door', 'belt',
+@pytest.mark.parametrize('fault', ['cancel', 'brake', 'regen', 'permanent', 'can', 'timeout', 'door',
   'sensor', 'disengage', 'main', 'reverse', 'user_event', 'hard_event', 'wrong_session', 'wrong_producer',
   'wrong_epoch', 'wrong_profile', 'native_stale', 'native_missing', 'native_fault', 'native_rx',
   'native_heartbeat', 'native_inventory', 'native_long', 'axis_stale', 'no_eps_source', 'expired_source'])
@@ -179,7 +179,7 @@ def test_native_first_and_repeated_eps_retain_only_current_latched_intent(first,
 
 
 @pytest.mark.parametrize('first', [False, True])
-@pytest.mark.parametrize('fault', ['regen', 'permanent', 'can', 'timeout', 'door', 'belt',
+@pytest.mark.parametrize('fault', ['regen', 'permanent', 'can', 'timeout', 'door',
   'sensor', 'disengage', 'main', 'reverse', 'user_event', 'hard_event', 'wrong_session', 'wrong_producer',
   'wrong_epoch', 'wrong_profile', 'native_stale', 'native_missing', 'native_fault', 'native_rx',
   'native_heartbeat', 'native_inventory', 'native_long', 'axis_stale', 'no_eps_source', 'expired_source'])

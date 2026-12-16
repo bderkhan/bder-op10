@@ -13,8 +13,7 @@ class HondaTransportPause:
       not 0 <= now_ns - self.healthy_feedback_ns <= (SAFETY_MAX_AGE_NS if started else AXIS_MAX_AGE_NS) or
       not 0 < source_ns <= now_ns or now_ns - source_ns > SAFETY_MAX_AGE_NS or
       (not started and now_ns - source_ns > AXIS_MAX_AGE_NS) or
-      cs.accFaulted or cs.seatbeltUnlatched or
-      cs.gearShifter not in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport, car.CarState.GearShifter.low, car.CarState.GearShifter.brake) or
+      cs.accFaulted or       cs.gearShifter not in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport, car.CarState.GearShifter.low, car.CarState.GearShifter.brake) or
       str(axis.faultReason) != 'none' or not axis.desiredLateral or not axis.lateralActive or
       (not axis.nativeAcknowledged and (axis.desiredLongitudinal or axis.longitudinalActive)) or
       not 0 < axis.sourceCarStateMonoTime <= axis.observedMonoTime or

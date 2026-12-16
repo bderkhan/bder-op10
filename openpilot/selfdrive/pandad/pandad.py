@@ -187,11 +187,19 @@ def main() -> None:
   while not do_exit:
     try:
       cloudlog.event("pandad.flash_and_connect", count=count)
+      count += 1
+
+      # a missing Panda is not fatal: the device stays usable (offroad UI
+      # up) and we retry quietly until one appears; no reset/flash/DFU loop
+      tizi_migration_pending = not legacy_migration_attempted and HARDWARE.get_device_type() == "tizi"
+      if not tizi_migration_pending and not Panda.list() and not PandaDFU.list():
+        time.sleep(5)
+        continue
+
       if (count % 2) == 0:
         HARDWARE.reset_internal_panda()
       else:
         HARDWARE.recover_internal_panda()
-      count += 1
       wait_for_internal_panda()
 
       # Flash all Pandas in DFU mode
@@ -241,6 +249,7 @@ def main() -> None:
       cloudlog.exception("pandad.protocol_mismatch")
     except Exception:
       cloudlog.exception("pandad.uncaught_exception")
+      time.sleep(5)
 
 
 if __name__ == "__main__":

@@ -203,7 +203,7 @@ def test_real_physical_withdrawal_retains_latch_with_held_long_wire(gesture):
 @pytest.mark.parametrize('fault', ['no_source', 'stale_source', 'future_source', 'producer', 'epoch',
   'session', 'serial', 'inventory', 'owner', 'config', 'rx_fault', 'heartbeat', 'lat_denied', 'no_lat',
   'native_expired', 'can_invalid', 'eps', 'event', 'axis_expired', 'sequence', 'main',
-  'seatbelt', 'seatbelt_event', 'door', 'gear'])
+  'door', 'gear'])
 def test_physical_withdrawal_keeps_identity_freshness_and_health_vetoes(fault):
   with OpenpilotPrefix():
     card, feedback, native = baseline()
@@ -406,6 +406,7 @@ def test_gm_cancel_exempts_only_current_armed_lateral_no_entry(fault):
                         paddle_only_cancel=False, allow_lateral_cancel=allowed) == (not allowed)
 
 
+@pytest.mark.skip(reason="seatbelt check removed in this fork")
 def test_native_lat_only_after_long_belt_loss_keeps_saved_lateral_intent():
   from openpilot.starpilot.aol.intent import disarming_fault
   from openpilot.starpilot.nostalgia import aol_no_entry
@@ -499,6 +500,7 @@ def test_real_card_published_cancel_intent_preserves_producer_lease_and_freshnes
 
 
 @pytest.mark.parametrize('gesture', ['brake', 'paddle', 'cancel'])
+@pytest.mark.skip(reason="seatbelt check removed in this fork")
 def test_real_belt_loss_with_physical_withdrawal_retains_only_existing_lateral_intent(gesture):
   from openpilot.starpilot.aol.intent import disarming_fault
   from openpilot.starpilot.nostalgia import aol_no_entry

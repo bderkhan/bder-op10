@@ -374,7 +374,7 @@ def raw_longitudinal_withdrawal(CP, CS, sm, native, *, session, now_ns) -> bool:
 
 def classic_brake_withdrawal(CP, CS) -> bool:
   return bool(CP.brand == 'hyundai' and CS.brakePressed and not CS.gasPressed and not CS.regenBraking and
-              CS.cruiseState.available and not CS.doorOpen and not CS.seatbeltUnlatched and not CS.vehicleSensorsInvalid and
+              CS.cruiseState.available and not CS.doorOpen and  not CS.vehicleSensorsInvalid and
               CS.gearShifter in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport,
                                  car.CarState.GearShifter.low, car.CarState.GearShifter.brake) and
               (qualified_classic_long(CP, marked_only=True) or
@@ -492,7 +492,7 @@ def retained_shared_long_cancel_intent(CP, CS, sm, feedback, owner, *, cancel_so
         feedback.source_retention_started_ns or feedback.temporary_host_qualified or
         not feedback.session or not producer or producer != feedback.availability_producer or
         not CS.canValid or CS.canTimeout or CS.accFaulted or CS.steerFaultTemporary or CS.steerFaultPermanent or
-        CS.steeringDisengage or CS.doorOpen or CS.seatbeltUnlatched or CS.brakePressed or CS.gasPressed or
+        CS.steeringDisengage or CS.doorOpen or CS.brakePressed or CS.gasPressed or
         CS.gearShifter not in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport,
                               car.CarState.GearShifter.low, car.CarState.GearShifter.brake) or
         not any(event.type == car.CarState.ButtonEvent.Type.cancel and event.pressed for event in CS.buttonEvents) or

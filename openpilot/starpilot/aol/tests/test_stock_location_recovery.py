@@ -80,7 +80,7 @@ def test_location_pause_retains_only_existing_intent_and_requires_fresh_recovery
 
 
 @pytest.mark.parametrize('fault', ('can', 'timeout', 'permanent_eps', 'temporary_eps', 'main_off', 'cancel',
-  'brake', 'regen', 'gas', 'door', 'seatbelt', 'reverse', 'unknown_gear', 'native_denial', 'native_invalid',
+  'brake', 'regen', 'gas', 'door', 'reverse', 'unknown_gear', 'native_denial', 'native_invalid',
   'native_serial', 'native_fault', 'native_heartbeat', 'hard_event', 'extra_user',
   'wrong_epoch', 'wrong_producer', 'wrong_session', 'expired', 'future_source', 'no_baseline', 'unlatched'))
 def test_location_pause_keeps_independent_fault_and_identity_vetoes(established_stock, fault):

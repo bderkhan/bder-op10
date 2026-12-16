@@ -45,7 +45,7 @@ class StoppedLeadRelease:
                   drive_id < int(sm.recv_time[name] * 1e9) <= now_ns and
                   now_ns - int(sm.recv_time[name] * 1e9) <= MAX_AGE_NS for name in SOURCES) or
           not car.canValid or car.canTimeout or car.vehicleSensorsInvalid or car.accFaulted or
-          car.doorOpen or car.seatbeltUnlatched or car.regenBraking or
+          car.doorOpen or car.regenBraking or
           not car.standstill or car.vEgoRaw != 0. or car.gearShifter != structs.CarState.GearShifter.drive or
           not math.isfinite(car.vEgo) or abs(car.vEgo) > STANDSTILL_RELEASE_SPEED_MPS or
           car.gasPressed or car.brakePressed or not control.enabled or not control.longActive or

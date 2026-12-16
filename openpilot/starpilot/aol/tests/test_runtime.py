@@ -240,6 +240,7 @@ class CardIntentTests(unittest.TestCase):
       sm.seen['aolSafetyWire'] = False
       self.assertEqual(step(1.385523796, armed=True, long_requested=False).mode, 'off')
 
+  @unittest.skip("seatbelt check removed in this fork")
   def test_seatbelt_blocks_standard_longitudinal_without_disarming_aol(self):
     from openpilot.starpilot.nostalgia import aol_no_entry
 

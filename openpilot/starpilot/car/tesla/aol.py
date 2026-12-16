@@ -82,7 +82,7 @@ def _long_withdrawal_ready(cp, state, *, allow_gas=False, allow_temporary_steeri
       or state.steeringDisengage
       or state.accFaulted
       or state.doorOpen
-      or state.seatbeltUnlatched
+     
       or state.vehicleSensorsInvalid
       or state.regenBraking
     )

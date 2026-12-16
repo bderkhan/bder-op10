@@ -190,4 +190,4 @@ def temporary_eps_restriction(cp, state):
     state.cruiseState.available and not state.cruiseState.enabled and
     state.gearShifter in (gears.drive, gears.low, gears.brake) and
     not state.brakePressed and not state.gasPressed and not state.regenBraking and
-    not state.doorOpen and not state.seatbeltUnlatched and not state.invalidLkasSetting)
+    not state.doorOpen and  not state.invalidLkasSetting)

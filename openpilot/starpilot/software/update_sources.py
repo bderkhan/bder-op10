@@ -16,13 +16,8 @@ EMERGENCY_URL = re.compile(r'https://(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?::443)?/[
 
 
 def official_origin(url):
-  origin = url.strip().lower()
-  for prefix in ('https://', 'ssh://git@', 'git@'):
-    if origin.startswith(prefix):
-      origin = origin.removeprefix(prefix).replace(':', '/', 1).rstrip('/').removesuffix('.git')
-      if origin in GITHUB_ORIGINS or origin == GITLAB_ORIGIN:
-        return origin
-      break
+  # this fork always updates from its own origin; never prefer the
+  # upstream project's hosts over the installed repo
   return None
 
 

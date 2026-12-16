@@ -16,7 +16,7 @@ def retain_command_pause_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, 
         feedback.source_retention_started_ns or not (feedback.lateral_only_baseline or gas) or not feedback.lateral_inventory or
         not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or cs.steerFaultPermanent or cs.vehicleSensorsInvalid or
         cs.accFaulted or cs.steeringDisengage or cs.brakePressed or cs.gasPressed and not gas or cs.regenBraking or
-        cs.doorOpen or cs.seatbeltUnlatched or cs.buttonEvents or cs.gearShifter != structs.CarState.GearShifter.drive or
+        cs.doorOpen or cs.buttonEvents or cs.gearShifter != structs.CarState.GearShifter.drive or
         not cs.cruiseState.available):
       return False
     previous = feedback.signature
@@ -87,8 +87,7 @@ def retain_gear_withdrawal_intent(feedback, sm, cp, cs, axis, now_ns, *, latched
         now_ns - previous[8] > SAFETY_MAX_AGE_NS or
         cs.gearShifter not in (structs.CarState.GearShifter.reverse, structs.CarState.GearShifter.neutral) or
         not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or cs.steerFaultPermanent or
-        cs.vehicleSensorsInvalid or cs.accFaulted or cs.doorOpen or cs.seatbeltUnlatched or
-        cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
+        cs.vehicleSensorsInvalid or cs.accFaulted or cs.doorOpen or         cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
         not sm.seen['aolAxisState'] or not sm.alive['aolAxisState'] or
         str(axis.sessionId) != feedback.session or str(axis.faultSessionId) != feedback.session or
         str(axis.intentProducerSessionId) != producer or axis.intentIntegrityEpoch != previous[15] or

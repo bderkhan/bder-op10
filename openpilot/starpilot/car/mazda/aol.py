@@ -95,7 +95,7 @@ def retain_pending_restriction(feedback, sm, cp, state, axis, stamp, now_ns, *, 
   if (not latched or feedback.failed or feedback.paused or feedback.pending_event or feedback.retention_started_ns or
       not qualified(cp, marked_only=True) or not state.canValid or state.canTimeout or state.steerFaultPermanent or
       state.gearShifter != structs.CarState.GearShifter.drive or not state.cruiseState.available or
-      state.accFaulted or state.doorOpen or state.seatbeltUnlatched or state.vehicleSensorsInvalid or
+      state.accFaulted or state.doorOpen or state.vehicleSensorsInvalid or
       state.steeringDisengage or state.buttonEvents or state.regenBraking or
       not (physical or recovering) or
       prior is None or not producer or prior[14:16] != (producer, int(axis.intentIntegrityEpoch)) or axis.intentProducerSessionId != producer or

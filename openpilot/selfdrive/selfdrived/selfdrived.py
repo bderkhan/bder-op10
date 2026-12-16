@@ -516,32 +516,9 @@ class SelfdriveD:
 
     # Handle DM
     if not self.CP.notCar:
-      # Block engaging until lockout times out or ignition reset
-      if self.sm['driverMonitoringState'].lockout and not self.dm_lockout_set:
-        self.params.put_bool("DriverTooDistracted", True)
-        self.dm_lockout_set = True
-      elif not self.sm['driverMonitoringState'].lockout and self.dm_lockout_set:
-        self.params.remove("DriverTooDistracted")
-        self.dm_lockout_set = False
-      # No entry conditions
-      if self.sm['driverMonitoringState'].lockout or self.sm['driverMonitoringState'].alwaysOnLockout:
-        self.events.add(EventName.tooDistracted)
-      # Alerts
-      if self.sm.updated['driverMonitoringState'] and self.sm.valid['driverMonitoringState'] and \
-         self.sm['driverMonitoringState'].visionPolicyState.alwaysOnSleep.warning and \
-         self.sm['driverMonitoringState'].alertLevel == AlertLevel.none:
-        self.events.add(EventName.sleepWarning)
-      vision_dm = self.sm['driverMonitoringState'].activePolicy == MonitoringPolicy.vision
-      if self.sm['driverMonitoringState'].alertLevel == AlertLevel.one:
-        self.events.add(EventName.driverDistracted1 if vision_dm else EventName.driverUnresponsive1)
-      elif self.sm['driverMonitoringState'].alertLevel == AlertLevel.two:
-        self.events.add(EventName.driverDistracted2 if vision_dm else EventName.driverUnresponsive2)
-      elif self.sm['driverMonitoringState'].alertLevel == AlertLevel.three:
-        self.events.add(EventName.driverDistracted3 if vision_dm else EventName.driverUnresponsive3)
-      # Warn consistent DM uncertainty
-      if self.sm['driverMonitoringState'].visionPolicyState.uncertainOffroadAlertPercent >= 100 and not self.dm_uncertain_alerted:
-        set_offroad_alert("Offroad_DriverMonitoringUncertain", True)
-        self.dm_uncertain_alerted = True
+      # DM events are disabled: driver monitoring processes are not run, so
+      # driverMonitoringState stays at defaults and no DM events are raised.
+      pass
 
     # Create events for temperature, disk space, and memory
     if self.sm['deviceState'].thermalStatus >= ThermalStatus.overheated:
@@ -1059,7 +1036,7 @@ class SelfdriveD:
     return all(valid and sample.canValid and not sample.canTimeout and
                sample.cruiseState.available and not sample.cruiseState.enabled and not sample.buttonEvents and
                not sample.steerFaultPermanent and not sample.steerFaultTemporary and
-               not sample.doorOpen and not sample.seatbeltUnlatched and not sample.accFaulted and
+               not sample.doorOpen and not sample.accFaulted and
                sample.gearShifter == car.CarState.GearShifter.drive
                for sample, valid in samples)
 
@@ -1132,7 +1109,7 @@ class SelfdriveD:
     if any(not valid or not sample.canValid or sample.canTimeout or sample.steerFaultTemporary or
            sample.steerFaultPermanent or (sample.brakePressed or sample.regenBraking) and not held_brake or
            active_longitudinal and sample.gasPressed and not held_gas or
-           sample.seatbeltUnlatched or sample.accFaulted or sample.doorOpen or physical_cancel(sample, self.CP) or
+           sample.accFaulted or sample.doorOpen or physical_cancel(sample, self.CP) or
            qualified_gm(self.CP) and not sample.cruiseState.available or
            (sample.gearShifter not in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport,
                                        car.CarState.GearShifter.low, car.CarState.GearShifter.brake) and
@@ -2168,7 +2145,7 @@ class SelfdriveD:
         not raw_longitudinal_withdrawal(self.CP, CS, self.sm, native, session=self.aol_session_id, now_ns=now_ns) and
         not pedal_lateral_only(self.CP, self.sm, CS, getattr(self, 'aol_car_state_log_ns', 0)) and
         not any(event in LONGITUDINAL_ONLY_EVENTS for event in self.events.names) and
-        not any(sample.seatbeltUnlatched or sample.doorOpen for sample, _ in getattr(self, 'car_state_samples', ()))),
+        not any(sample.doorOpen for sample, _ in getattr(self, 'car_state_samples', ()))),
       intent=intent, native=native, car_state=CS, initialized=self.initialized,
       model_ready=bool(self.sm.all_checks(['modelV2', 'extrinsicsCalibration']) and
                        self.sm['extrinsicsCalibration'].calStatus == log.ExtrinsicsCalibration.Status.calibrated),
@@ -2215,8 +2192,7 @@ class SelfdriveD:
                                axis_session_id=getattr(self, 'aol_session_id', '')) or
                              volkswagen_below_engage_lateral_allowed(self.CP, CS, intent)),
       immediate_disable=lateral_immediate_disable(self.CP, CS, intent, self.events.to_msg()),
-      dm_lockout=bool(not self.sm.all_checks(['driverMonitoringState']) or
-                      not retained_dm_lateral and (self.sm['driverMonitoringState'].lockout or
+      dm_lockout=bool(not retained_dm_lateral and (self.sm['driverMonitoringState'].lockout or
                         self.sm['driverMonitoringState'].alwaysOnLockout or
                         self.sm['driverMonitoringState'].alertLevel == AlertLevel.three)),
       pause_brake_mps=pause_brake_mps,

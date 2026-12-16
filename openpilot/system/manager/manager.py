@@ -5,6 +5,7 @@ import signal
 import sys
 import time
 import traceback
+from pathlib import Path
 
 from openpilot.starpilot.drive_state.owner import DriveStateOwner
 from openpilot.starpilot.drive_state.evidence import PhysicalSource
@@ -19,7 +20,7 @@ from openpilot.system.manager.helpers import unblock_stdout, save_bootlog
 from openpilot.system.manager.nvme_fallback import NvmeFallback
 from openpilot.system.manager.process import ensure_running
 from openpilot.system.manager.process_config import managed_processes
-from openpilot.system.athena.registration import register_at_startup, UNREGISTERED_DONGLE_ID
+from openpilot.system.athena.registration import UNREGISTERED_DONGLE_ID
 from openpilot.common.swaglog import cloudlog, add_file_handler
 from openpilot.common.version import get_build_metadata
 from openpilot.common.hardware.hw import Paths
@@ -119,8 +120,14 @@ def manager_init() -> None:
   params.put_bool("IsReleaseBranch", build_metadata.release_channel, block=True)
   params.put("HardwareSerial", serial, block=True)
 
-  # set dongle id
-  reg_res = register_at_startup()
+  # set dongle id: this fork never blocks boot on network registration; use
+  # the device's existing dongle id if present, otherwise run unregistered
+  reg_res = params.get("DongleId")
+  if reg_res is None and Path(Paths.persist_root() + "/comma/dongle_id").is_file():
+    with open(Paths.persist_root() + "/comma/dongle_id") as f:
+      reg_res = f.read().strip()
+  if not reg_res:
+    reg_res = UNREGISTERED_DONGLE_ID
   if reg_res:
     dongle_id = reg_res
   else:

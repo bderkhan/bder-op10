@@ -27,7 +27,7 @@ def stopped_state(cp, state):
     state.gearShifter == structs.CarState.GearShifter.drive and state.cruiseState.available and
     not state.cruiseState.enabled and not state.gasPressed and not state.regenBraking and
     not state.buttonEvents and not state.steerFaultTemporary and not state.steerFaultPermanent and
-    not state.accFaulted and not state.doorOpen and not state.seatbeltUnlatched and
+    not state.accFaulted and not state.doorOpen and 
     not state.vehicleSensorsInvalid and not state.steeringDisengage)
 
 
@@ -157,7 +157,7 @@ def retain_paddle_denial(feedback, sm, cp, state, axis, stamp, now_ns, *, latche
       not 0 < previous[8] <= axis.sourceCarStateMonoTime <= stamp <= now_ns or
       now_ns - axis.sourceCarStateMonoTime > AXIS_MAX_AGE_NS or
       not state.canValid or state.canTimeout or state.steerFaultTemporary or state.steerFaultPermanent or
-      state.accFaulted or state.vehicleSensorsInvalid or state.doorOpen or state.seatbeltUnlatched or
+      state.accFaulted or state.vehicleSensorsInvalid or state.doorOpen or
       state.steeringDisengage or state.gasPressed or state.regenBraking or state.buttonEvents or
       not state.cruiseState.available or state.cruiseState.enabled):
     return False
@@ -228,7 +228,7 @@ def retain_paused_restriction(feedback, sm, cp, state, axis, stamp, now_ns, *, l
       not 0 < previous[8] <= previous[2] <= now_ns <= previous[4] or now_ns - previous[8] > AXIS_MAX_AGE_NS or
       not previous[8] <= axis.sourceCarStateMonoTime <= stamp <= now_ns or now_ns - axis.sourceCarStateMonoTime > AXIS_MAX_AGE_NS or
       not (state.steerFaultTemporary or held_off) or state.steerFaultPermanent or not state.canValid or state.canTimeout or
-      state.accFaulted or state.doorOpen or state.seatbeltUnlatched or state.vehicleSensorsInvalid or
+      state.accFaulted or state.doorOpen or state.vehicleSensorsInvalid or
       state.steeringDisengage or state.buttonEvents or state.gasPressed and not paddle_eps or state.regenBraking or
       (not paddle and state.gearShifter != structs.CarState.GearShifter.drive and
        not (cp.carFingerprint in FROGGER_ANGLE_SIBLINGS | {CAR.SUBARU_LEGACY_2025} and
@@ -307,7 +307,7 @@ def retain_pending_restriction_recovery(feedback, sm, cp, state, axis, stamp, no
       not previous[8] <= axis.sourceCarStateMonoTime <= stamp == axis.observedMonoTime <= now_ns <= axis.validUntilMonoTime or
       axis.validUntilMonoTime - stamp != AXIS_MAX_AGE_NS or now_ns - axis.sourceCarStateMonoTime > AXIS_MAX_AGE_NS or
       state.steerFaultTemporary or state.steerFaultPermanent or not state.canValid or state.canTimeout or
-      state.accFaulted or state.doorOpen or state.seatbeltUnlatched or state.vehicleSensorsInvalid or
+      state.accFaulted or state.doorOpen or state.vehicleSensorsInvalid or
       state.steeringDisengage or state.buttonEvents or state.regenBraking or
       (not paddle and state.gearShifter != structs.CarState.GearShifter.drive and
        not (cp.carFingerprint in FROGGER_ANGLE_SIBLINGS | {CAR.SUBARU_LEGACY_2025} and

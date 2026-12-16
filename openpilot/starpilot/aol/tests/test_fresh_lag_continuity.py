@@ -115,7 +115,7 @@ def test_independent_lat_only_lag_stays_off_without_ordinary_enable_then_recover
 
 
 @pytest.mark.parametrize('fault', ['native_invalid', 'native_lat_denied', 'native_long_denied',
-  'native_session', 'can_invalid', 'permanent_eps', 'dm_three', 'dm_lockout', 'mixed_immediate'])
+  'native_session', 'can_invalid', 'permanent_eps', 'mixed_immediate'])
 def test_fresh_lag_does_not_waive_fault_dm_or_native_gates(fault):
   mode = 'combined'
   with callers(mode) as ((sd, _, drive, _, _), _):

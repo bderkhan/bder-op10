@@ -101,7 +101,7 @@ def retained_brake_lateral_intent(cp, cs, sm, feedback, owner, *, now_ns, produc
         not feedback.session or not producer or producer != feedback.availability_producer or
         not cs.canValid or cs.canTimeout or not cs.brakePressed or cs.gasPressed or cs.regenBraking or
         not cs.cruiseState.available or cs.steerFaultTemporary or cs.steerFaultPermanent or
-        cs.accFaulted or cs.doorOpen or cs.seatbeltUnlatched or cs.steeringDisengage or cs.buttonEvents or
+        cs.accFaulted or cs.doorOpen or cs.steeringDisengage or cs.buttonEvents or
         cs.gearShifter != structs.CarState.GearShifter.drive):
       return False
     axis = sm['aolAxisState']

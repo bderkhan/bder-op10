@@ -64,7 +64,7 @@ def bolt_brake_health_precedes_grant(sm, cp, cs, native, owner, now_ns, lateral_
     return False
   health_ns = int(sm.logMonoTime['pandaStates'])
   return (cs.cruiseState.available and not cs.doorOpen and
-          not (cs.brakePressed or cs.regenBraking or cs.gasPressed or cs.seatbeltUnlatched) and
+          not (cs.brakePressed or cs.regenBraking or cs.gasPressed) and
           forward_gear_allowed(cp, cs.gearShifter) and native.observedMonoTime == lateral_native_ns and
           0 < native.sourcePandaStatesMonoTime < health_ns <= now_ns and native.observedMonoTime < health_ns and
           now_ns - health_ns <= AXIS_MAX_AGE_NS and 0 <= now_ns - healthy_feedback_ns <= AXIS_MAX_AGE_NS and

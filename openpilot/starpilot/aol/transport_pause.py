@@ -152,7 +152,7 @@ class TransportPauseFeedback(HondaTransportPause):
       not cs.gasPressed or cs.brakePressed or cs.regenBraking or not cs.cruiseState.available or
       not cs.cruiseState.enabled or not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or
       cs.steerFaultPermanent or cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or
-      cs.doorOpen or cs.seatbeltUnlatched or cs.gearShifter not in
+      cs.doorOpen or cs.gearShifter not in
         (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport, structs.CarState.GearShifter.low) or
       not sm.seen['onroadEvents'] or not sm.valid['onroadEvents'] or not sm.alive['onroadEvents'] or
       not 0 < int(sm.logMonoTime['onroadEvents']) <= now_ns or
@@ -179,7 +179,7 @@ class TransportPauseFeedback(HondaTransportPause):
     ford_withdrawal = bool(cp.brand == 'ford' and ford_qualified(cp, marked_only=True) and cp.openpilotLongitudinalControl and
       (cs.brakePressed or not cs.cruiseState.enabled or physical_cancel(cs, cp) or
        not axis.desiredLongitudinal and not axis.longitudinalActive) and not cs.regenBraking and
-      cs.cruiseState.available and not cs.doorOpen and not cs.seatbeltUnlatched and
+      cs.cruiseState.available and not cs.doorOpen and
       not cs.vehicleSensorsInvalid and cs.gearShifter == structs.CarState.GearShifter.drive)
     ford_long = bool(ford_qualified(cp, marked_only=True) and cp.openpilotLongitudinalControl)
     from opendbc.car.volkswagen.long_aol import qualified as volkswagen_long_qualified
@@ -188,7 +188,7 @@ class TransportPauseFeedback(HondaTransportPause):
       any(event.name == log.OnroadEvent.EventName.buttonCancel and event.userDisable for event in sm['onroadEvents']))
     volkswagen_long = volkswagen_long_qualified(cp, marked_only=True)
     volkswagen_brake_context = bool(volkswagen_long and not cs.gasPressed and
-      not cs.regenBraking and not cs.doorOpen and not cs.seatbeltUnlatched and not cs.vehicleSensorsInvalid and
+      not cs.regenBraking and not cs.doorOpen and not cs.vehicleSensorsInvalid and
       cs.gearShifter in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,
                         structs.CarState.GearShifter.eco, structs.CarState.GearShifter.manumatic))
     volkswagen_brake = volkswagen_brake_context and cs.brakePressed
@@ -218,7 +218,7 @@ class TransportPauseFeedback(HondaTransportPause):
     main_off_recovery = bool(0 < event_ns <= self.ccnc_main_off_source_ns <= now_ns and
       now_ns - self.ccnc_main_off_source_ns <= AXIS_MAX_AGE_NS)
     ev9_main_off = bool(ev9 and (not cs.cruiseState.available or main_off_recovery) and
-      not cs.brakePressed and not cs.gasPressed and not cs.doorOpen and not cs.seatbeltUnlatched and
+      not cs.brakePressed and not cs.gasPressed and not cs.doorOpen and
       cs.gearShifter in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,
                         structs.CarState.GearShifter.low, structs.CarState.GearShifter.brake))
     brake_event = self.volkswagen_brake_event
@@ -456,7 +456,7 @@ class TransportPauseFeedback(HondaTransportPause):
     previous = self.signature
     eps_event = getattr(self, 'temporary_eps_event_ns', 0)
     mazda_eps_recovery = bool(mazda_qualified(cp, marked_only=True) and self.lateral_only_baseline and
-      not cs.steerFaultTemporary and not cs.doorOpen and not cs.seatbeltUnlatched and not cs.vehicleSensorsInvalid and
+      not cs.steerFaultTemporary and not cs.doorOpen and not cs.vehicleSensorsInvalid and
       not cs.regenBraking and not cs.buttonEvents and cs.cruiseState.available and
       cs.gearShifter == 'drive' and str(axis.faultReason) == 'none' and str(axis.mode) == 'off' and
       not axis.lateralActive and not axis.desiredLongitudinal and not axis.longitudinalActive and
@@ -488,7 +488,7 @@ class TransportPauseFeedback(HondaTransportPause):
       not axis.desiredLongitudinal and not axis.longitudinalActive and
       (cs.cruiseState.available or classic_eps_recovery) and not cs.cruiseState.enabled and
       forward_gear_allowed(cp, cs.gearShifter) and
-      not cs.doorOpen and (not cs.seatbeltUnlatched or belt_eps_recovery) and not cs.brakePressed and not cs.regenBraking and
+      not cs.doorOpen and not cs.brakePressed and not cs.regenBraking and
       (not cs.gasPressed or stock_angle or classic_eps_recovery or eps_recovery and stock_canfd_qualified(cp, marked_only=True)) and
       all((event.name == stock_user or classic_eps_recovery and not cs.cruiseState.available and
            event.name == log.OnroadEvent.EventName.wrongCarMode) and not event.softDisable and
@@ -1041,8 +1041,7 @@ class TransportPauseFeedback(HondaTransportPause):
       (cs.gearShifter not in (structs.CarState.GearShifter.reverse, structs.CarState.GearShifter.neutral) and
        not known_paddle_pause(cp, cs)) or
       not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or cs.steerFaultPermanent or
-      cs.accFaulted or cs.vehicleSensorsInvalid or cs.doorOpen or cs.seatbeltUnlatched or
-      cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
+      cs.accFaulted or cs.vehicleSensorsInvalid or cs.doorOpen or cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
       not sm.seen['aolAxisState'] or not sm.alive['aolAxisState'] or sm.valid['aolAxisState'] or
       axis.qualified or axis.sourceCarStateMonoTime != 0 or str(axis.mode) != 'off' or
       axis.desiredLateral or axis.desiredLongitudinal or axis.lateralActive or axis.longitudinalActive or
@@ -1083,8 +1082,7 @@ class TransportPauseFeedback(HondaTransportPause):
       now_ns - previous[8] > SAFETY_MAX_AGE_NS or
       not forward_gear_allowed(cp, cs.gearShifter) or
       not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or cs.steerFaultPermanent or
-      cs.accFaulted or cs.vehicleSensorsInvalid or cs.doorOpen or cs.seatbeltUnlatched or
-      cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
+      cs.accFaulted or cs.vehicleSensorsInvalid or cs.doorOpen or cs.steeringDisengage or not cs.cruiseState.available or cs.buttonEvents or
       not sm.seen['aolAxisState'] or not sm.alive['aolAxisState'] or not sm.valid['aolAxisState'] or
       not axis.qualified or axis.sourceCarStateMonoTime != 0 or str(axis.mode) != 'off' or
       axis.desiredLateral or axis.desiredLongitudinal or axis.lateralActive or axis.longitudinalActive or
@@ -1580,7 +1578,7 @@ class TransportPauseFeedback(HondaTransportPause):
           intent_producer_session == self.availability_producer == axis.intentProducerSessionId and
           axis.intentIntegrityEpoch == self.availability_epoch and axis.lateralActive and axis.nativeAcknowledged and
           reason == 'none' and cs.cruiseState.available and not cs.accFaulted and not cs.steeringDisengage and
-          not cs.doorOpen and not cs.seatbeltUnlatched and forward_gear_allowed(cp, cs.gearShifter) and
+          not cs.doorOpen and forward_gear_allowed(cp, cs.gearShifter) and
           sm.seen['onroadEvents'] and sm.valid['onroadEvents'] and sm.alive['onroadEvents'] and
           any(event.userDisable and event.name == log.OnroadEvent.EventName.buttonCancel for event in sm['onroadEvents']) and
           all(not (event.immediateDisable or event.softDisable or

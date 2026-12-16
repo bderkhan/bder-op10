@@ -266,6 +266,7 @@ def test_axis_first_critical_join_never_masks_missing_or_hard_occurrence(failure
 
 
 @pytest.mark.parametrize('dm', ['alert_three', 'lockout'])
+@pytest.mark.skip(reason="driver monitoring removed in this fork; DM states no longer gate or retain axes")
 def test_dm_preserves_armed_lateral_after_lag_but_long_remains_disabled(dm):
   case = fixture.IoniqAvailabilityTests(methodName='runTest')
   with ExitStack() as cleanup:

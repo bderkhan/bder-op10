@@ -293,7 +293,7 @@ class VolkswagenStockCardIntent(AolCardIntent):
             not (axis.desiredLateral or axis.lateralActive or axis.desiredLongitudinal or axis.longitudinalActive) and
             not (proof.requestedLateral or proof.lateralAllowed or proof.requestedLongitudinal or proof.longitudinalAllowed) and
             min(abs(cs.vEgo), abs(cs.vEgoRaw)) > max(self.cp.minSteerSpeed, .3) and
-            not (cs.doorOpen or cs.seatbeltUnlatched or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.buttonEvents))
+            not (cs.doorOpen or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.buttonEvents))
         return
       if identity != self.startup_identity:
         return
@@ -318,7 +318,7 @@ class VolkswagenStockCardIntent(AolCardIntent):
               for e in sm['onroadEvents']) or
           not cs.canValid or cs.canTimeout or not cs.cruiseState.available or
           cs.steerFaultTemporary or cs.steerFaultPermanent or cs.accFaulted or cs.vehicleSensorsInvalid or
-          cs.doorOpen or cs.seatbeltUnlatched or cs.steeringDisengage or cs.buttonEvents or
+          cs.doorOpen or cs.steeringDisengage or cs.buttonEvents or
           cs.gearShifter not in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,
                                 structs.CarState.GearShifter.eco, structs.CarState.GearShifter.manumatic)):
         return
@@ -392,7 +392,7 @@ def _eps_physical_state(cp, state):
       not state.steerFaultPermanent and state.cruiseState.available and not state.cruiseState.enabled and
       state.gearShifter in (gears.drive, gears.sport, gears.eco, gears.manumatic) and
       not state.brakePressed and not state.regenBraking and not state.gasPressed and not state.doorOpen and
-      not state.seatbeltUnlatched and not state.accFaulted and not state.vehicleSensorsInvalid and
+       not state.accFaulted and not state.vehicleSensorsInvalid and
       not state.steeringDisengage and not state.buttonEvents)
   except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
     return False
@@ -544,7 +544,7 @@ def awaiting_initial_request(cp, cs, sm, native, feedback, intent, *, now_ns, pr
       0 < arm <= now_ns and (now_ns <= arm + SAFETY_MAX_AGE_NS or granted_in_window) and
       (drive_identity is None or identity == drive_identity) and
       cs.canValid and not cs.canTimeout and cs.cruiseState.available and not lateral_output_inhibited(cp, cs) and
-      not cs.accFaulted and not cs.vehicleSensorsInvalid and not cs.doorOpen and not cs.seatbeltUnlatched and
+      not cs.accFaulted and not cs.vehicleSensorsInvalid and not cs.doorOpen and
       not cs.steeringDisengage and not cs.brakePressed and not cs.regenBraking and not cs.buttonEvents and
       cs.gearShifter in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,
                         structs.CarState.GearShifter.eco, structs.CarState.GearShifter.manumatic) and

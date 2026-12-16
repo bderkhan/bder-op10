@@ -13,7 +13,7 @@ from openpilot.starpilot.tests.test_ford_reverse_intent import NOW, PRODUCER, ch
 
 @pytest.mark.parametrize('fault', ['none', 'unlatched', 'producer', 'epoch', 'session', 'failed', 'paused',
   'pending', 'no_baseline', 'no_inventory', 'source_future', 'source_zero', 'expired_source', 'can', 'timeout',
-  'temporary_eps', 'permanent_eps', 'acc', 'steering', 'brake', 'gas', 'door', 'belt', 'gear', 'cancel',
+  'temporary_eps', 'permanent_eps', 'acc', 'steering', 'brake', 'gas', 'door', 'gear', 'cancel',
   'native_lat', 'native_long', 'native_no_long_request', 'native_fault', 'native_identity', 'panda_fault',
   'event_soft', 'event_immediate', 'event_user', 'main_still_available', 'cruise_still_enabled', 'other_cp'])
 def test_ev9_main_off_keeps_only_current_independent_lateral_proof(fault):

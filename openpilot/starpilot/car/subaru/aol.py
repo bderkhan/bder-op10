@@ -173,7 +173,7 @@ def retain_braked_main_intent(feedback, sm, cp, state, axis, now_ns, *, arm_ns, 
       str(axis.faultReason) != 'none' or not axis.nativeAcknowledged or not axis.desiredLateral or axis.lateralActive or
       axis.desiredLongitudinal or axis.longitudinalActive or str(axis.mode) != 'off' or
       not state.canValid or state.canTimeout or state.steerFaultPermanent or state.steerFaultTemporary or
-      state.accFaulted or state.vehicleSensorsInvalid or state.doorOpen or state.seatbeltUnlatched or
+      state.accFaulted or state.vehicleSensorsInvalid or state.doorOpen or
       state.steeringDisengage or state.buttonEvents or state.gasPressed or state.regenBraking or
       not state.cruiseState.available or state.cruiseState.enabled or
       not _drive_gear(cp, state)):
@@ -225,7 +225,7 @@ def retain_stopped_intent(feedback, sm, cp, state, axis, now_ns, *, latched, pro
       not _drive_gear(cp, state) or not state.cruiseState.available or
       state.cruiseState.enabled or state.gasPressed or state.regenBraking or state.buttonEvents or
       state.steerFaultTemporary or state.steerFaultPermanent or state.accFaulted or state.doorOpen or
-      state.seatbeltUnlatched or state.vehicleSensorsInvalid or state.steeringDisengage):
+      state.vehicleSensorsInvalid or state.steeringDisengage):
     return False
   event_ns = int(sm.logMonoTime['onroadEvents'])
   allowed = (log.OnroadEvent.EventName.preEnableStandstill, log.OnroadEvent.EventName.pcmDisable,

@@ -32,7 +32,7 @@ def retained_gas_lateral_native(feedback, sm, cp, cs, axis, now_ns, *, latched, 
       or cs.accFaulted
       or cs.steeringDisengage
       or cs.doorOpen
-      or cs.seatbeltUnlatched
+     
       or cs.buttonEvents
       or not cs.canValid
       or cs.canTimeout
@@ -128,7 +128,7 @@ def healthy_gas_transport_native(sm, cp, cs, session, now_ns):
   """Health for bounded intent retention; denied LONG never supplies permission."""
   if (not qualified(cp, marked_only=True) or not cp.openpilotLongitudinalControl or
       not cs.gasPressed or cs.brakePressed or cs.regenBraking or not cs.cruiseState.available or
-      cs.doorOpen or cs.seatbeltUnlatched or cs.vehicleSensorsInvalid or cs.steeringDisengage or
+      cs.doorOpen or cs.vehicleSensorsInvalid or cs.steeringDisengage or
       cs.gearShifter != structs.CarState.GearShifter.drive):
     return None
   return _healthy_transport_native(sm, cp, cs, session, now_ns, require_longitudinal=False)

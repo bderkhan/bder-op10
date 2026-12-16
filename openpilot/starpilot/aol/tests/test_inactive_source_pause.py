@@ -96,7 +96,7 @@ def test_source_zero_pause_retains_original_intent_without_renewing_authority(lo
   assert not feedback.failed
 
 
-@pytest.mark.parametrize('fault', ['source_bound', 'packet_bound', 'can', 'eps', 'door', 'belt', 'button', 'cp', 'producer',
+@pytest.mark.parametrize('fault', ['source_bound', 'packet_bound', 'can', 'eps', 'door', 'button', 'cp', 'producer',
                                   'session', 'epoch', 'source', 'active', 'critical', 'event_fault', 'event_cancel',
                                   'native_denial', 'native_long_denial', 'inventory', 'native_expired'])
 def test_inactive_source_pause_preserves_fault_identity_and_original_deadlines(fault):

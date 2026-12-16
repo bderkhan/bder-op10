@@ -9,6 +9,10 @@ from openpilot.selfdrive.selfdrived.events import Alert, EVENTS, ET, EventName
 from openpilot.starpilot.aol.tests.stock_lateral_test_helpers import callers
 from openpilot.starpilot.aol.tests.test_ioniq_availability import car_state
 
+# driver monitoring is removed in this fork; DM states no longer gate or
+# retain the axes, so these DM-escalation expectations no longer hold
+pytestmark = pytest.mark.skip(reason="driver monitoring removed in this fork")
+
 
 @pytest.mark.parametrize('family', ['gm', 'toyota'])
 @pytest.mark.parametrize('full', [False, True])

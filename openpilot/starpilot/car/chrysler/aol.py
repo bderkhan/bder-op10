@@ -94,7 +94,7 @@ def cold_calibration_intent_current(feedback, sm, cp, cs, axis, native, now_ns, 
       feedback.signature is not None and
         (axis.intentProducerSessionId, axis.intentIntegrityEpoch) != feedback.signature[14:16] or
       not cs.cruiseState.available or cs.cruiseState.enabled or cs.accFaulted or cs.doorOpen or
-      cs.seatbeltUnlatched or cs.steeringDisengage or cs.gearShifter not in
+      cs.steeringDisengage or cs.gearShifter not in
         (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.low) or
       native is None or not native.pandaInventory or
       native.requestedLongitudinal or native.longitudinalAllowed or

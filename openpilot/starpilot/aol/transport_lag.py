@@ -63,7 +63,7 @@ def temporary_lag_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, latch
     from openpilot.starpilot.nostalgia import physical_cancel
     gm_pedal = bool(self.lateral_only_baseline and (is_volt_sdgm_accepted_envelope(cp) or is_bolt_pedal_profile(cp)) and
       (cs.brakePressed or cs.regenBraking) and cs.cruiseState.available and
-      not cs.doorOpen and not cs.seatbeltUnlatched and not cs.steeringDisengage and not physical_cancel(cs, cp) and
+      not cs.doorOpen and not cs.steeringDisengage and not physical_cancel(cs, cp) and
       not axis.desiredLongitudinal and not axis.longitudinalActive and
       not native.requestedLongitudinal and not native.longitudinalAllowed and
       all(event.name == log.OnroadEvent.EventName.pedalPressed and event.noEntry and not event.softDisable and not event.immediateDisable for event in users))
@@ -71,7 +71,7 @@ def temporary_lag_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, latch
     gm_stock_withdrawal = bool(cp.brand == 'gm' and cp.pcmCruise and self.lateral_only_baseline and
       (withdrawn or recovering) and cs.cruiseState.available and not cs.cruiseState.enabled and
       not cs.brakePressed and not cs.regenBraking and not cs.gasPressed and
-      not cs.doorOpen and not cs.seatbeltUnlatched and not cs.steeringDisengage and
+      not cs.doorOpen and not cs.steeringDisengage and
       not physical_cancel(cs, cp) and not native.requestedLateral and not native.lateralAllowed and
       not native.requestedLongitudinal and not native.longitudinalAllowed and
       all(event.name == stock_user and not event.softDisable and not event.immediateDisable for event in users))

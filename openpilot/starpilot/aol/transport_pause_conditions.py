@@ -44,7 +44,7 @@ def stock_lateral_off(cp, cs, native, *, allow_independent_cancel=False, allow_i
   return bool(cp.pcmCruise and (cs.cruiseState.available or allow_independent_main and classic_stock) and
     (not cs.cruiseState.enabled or independent_brake and allow_independent_brake and cs.brakePressed) and
     cs.canValid and not cs.canTimeout and not cs.steerFaultPermanent and not cs.steerFaultTemporary and
-    not cs.accFaulted and not cs.doorOpen and not cs.seatbeltUnlatched and
+    not cs.accFaulted and not cs.doorOpen and
     (not cs.brakePressed or independent_brake and allow_independent_brake) and
     not cs.regenBraking and (not cs.gasPressed or independent_angle or
       allow_independent_gas and (stock_gas or toyota_qualified(cp, marked_only=True) or

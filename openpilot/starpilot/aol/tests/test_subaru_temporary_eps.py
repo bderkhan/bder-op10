@@ -289,7 +289,7 @@ def test_braked_main_retains_only_intent_until_fresh_native_grant(epoch, candida
   assert feedback.ever_lateral_active and native.lateralAllowed
 
 
-@pytest.mark.parametrize('veto', ('permanent', 'temporary', 'invalid_can', 'timeout', 'acc', 'door', 'seatbelt',
+@pytest.mark.parametrize('veto', ('permanent', 'temporary', 'invalid_can', 'timeout', 'acc', 'door',
   'sensors', 'steering', 'gas', 'regen', 'main_off', 'reverse', 'cancel', 'event_fault', 'initializing',
   'wrong_producer', 'axis_fault', 'expired_axis', 'bad_native', 'missing_native', 'native_heartbeat', 'native_fault'))
 @pytest.mark.parametrize('candidate', (CAR.SUBARU_IMPREZA_2020, CAR.SUBARU_IMPREZA_2025))
@@ -411,7 +411,7 @@ def test_stopped_feedback_gap_deadline_cannot_be_extended_by_new_native_receipts
 
 
 @pytest.mark.parametrize('fault', ('moving', 'brake_released', 'main_off', 'acc_on', 'gas', 'regen', 'invalid_can',
-  'timeout', 'temporary_eps', 'permanent_eps', 'sensors', 'door', 'belt', 'disengage', 'cancel', 'park',
+  'timeout', 'temporary_eps', 'permanent_eps', 'sensors', 'door', 'disengage', 'cancel', 'park',
   'wrong_producer', 'wrong_epoch', 'changed_source', 'axis_invalid', 'axis_unqualified', 'native_ack',
   'native_stale', 'native_missing', 'native_fault', 'heartbeat', 'wrong_native_session', 'wrong_inventory',
   'lateral_requested', 'lateral_allowed', 'long_requested', 'long_allowed', 'hard_event', 'soft_event',

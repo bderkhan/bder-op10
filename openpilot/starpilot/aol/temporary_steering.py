@@ -99,7 +99,7 @@ def temporary_steering_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, 
      mazda_eps and cs.brakePressed and not cs.gasPressed) and
     event.name == log.OnroadEvent.EventName.pedalPressed and event.userDisable and
     not event.softDisable and not event.immediateDisable) and not (
-    self.lateral_only_baseline and cs.seatbeltUnlatched and not axis.desiredLongitudinal and
+    self.lateral_only_baseline and not axis.desiredLongitudinal and
     not axis.longitudinalActive and event.name == log.OnroadEvent.EventName.seatbeltNotLatched and
     event.softDisable and event.noEntry and not event.immediateDisable and not event.userDisable))
   if honda_eps and any(event.userDisable for event in events):
@@ -229,8 +229,7 @@ def retain_fit_eps_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, produc
       feedback.pending_event or feedback.retention_started_ns or not feedback.ever_lateral_active or
       feedback.session != axis.sessionId or not producer or axis.intentProducerSessionId != producer or
       not cs.canValid or cs.canTimeout or not cs.cruiseState.available or cs.steerFaultPermanent or
-      cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.doorOpen or cs.seatbeltUnlatched or
-      cs.buttonEvents or cs.regenBraking or cs.gearShifter not in
+      cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.doorOpen or       cs.buttonEvents or cs.regenBraking or cs.gearShifter not in
       (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport, structs.CarState.GearShifter.low) or
       str(axis.faultReason) != 'none' or axis.desiredLongitudinal or axis.longitudinalActive or
       not 0 < axis.sourceCarStateMonoTime <= axis.observedMonoTime <= now_ns or
@@ -323,7 +322,7 @@ def honda_eps_recovery_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, 
       str(axis.intentProducerSessionId) != producer or int(axis.intentIntegrityEpoch) != self.availability_epoch or
       previous[14:16] != (producer, self.availability_epoch) or
       not cs.canValid or cs.canTimeout or (cs.steerFaultTemporary and not axis.desiredLateral and not fit_eps_join) or cs.steerFaultPermanent or
-      cs.accFaulted or cs.doorOpen or cs.seatbeltUnlatched or cs.vehicleSensorsInvalid or cs.steeringDisengage or
+      cs.accFaulted or cs.doorOpen or cs.vehicleSensorsInvalid or cs.steeringDisengage or
       (cs.brakePressed and not cs.steerFaultTemporary and not brake_continuation) or
       cs.regenBraking or cs.buttonEvents or not cs.cruiseState.available or cs.cruiseState.enabled and not cp.pcmCruise or
       cs.gearShifter not in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,

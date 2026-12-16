@@ -276,7 +276,7 @@ def held_lateral_pedal(owner, cs):
                        structs.CarState.GearShifter.low, structs.CarState.GearShifter.brake) and
     isfinite(cs.vEgoRaw) and isfinite(cs.vEgo) and
     (not cs.brakePressed or cs.standstill or cs.vEgo >= settings.pause_brake_mps) and
-    not cs.seatbeltUnlatched and not physical_cancel(cs, owner.CP))
+    not physical_cancel(cs, owner.CP))
 
 
 def healthy_gas_transport_native(sm, cp, cs, session, now_ns):
@@ -287,7 +287,7 @@ def healthy_gas_transport_native(sm, cp, cs, session, now_ns):
   if (not qualified(cp, marked_only=True) or not cp.openpilotLongitudinalControl or
       not cs.gasPressed or cs.brakePressed or cs.regenBraking or not cs.cruiseState.available or
       not cs.cruiseState.enabled or cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or
-      cs.doorOpen or cs.seatbeltUnlatched or physical_cancel(cs, cp) or
+      cs.doorOpen or physical_cancel(cs, cp) or
       cs.gearShifter not in (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport,
                              structs.CarState.GearShifter.low, structs.CarState.GearShifter.brake) or
       not isfinite(cs.vEgo) or not isfinite(cs.vEgoRaw)):

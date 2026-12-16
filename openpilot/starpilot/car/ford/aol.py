@@ -66,8 +66,7 @@ def awaiting_initial_request(cp, cs, sm, native, feedback, intent, *, now_ns, pr
         feedback.ever_lateral_active or feedback.failed or feedback.paused or feedback.pending_event or
         feedback.cp != cp_identity(cp) or
         not cs.canValid or cs.canTimeout or cs.steerFaultTemporary or cs.steerFaultPermanent or
-        cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.doorOpen or cs.seatbeltUnlatched or
-        cs.brakePressed or cs.regenBraking or not cs.cruiseState.available or
+        cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.doorOpen or         cs.brakePressed or cs.regenBraking or not cs.cruiseState.available or
         cs.gearShifter != structs.CarState.GearShifter.drive or
         axis is None or str(axis.faultReason) != 'none' or not axis.sessionId or
         cs.buttonEvents or axis.sequence <= 0 or axis.sequence < feedback.sequence or
@@ -229,7 +228,7 @@ def temporary_eps_restriction(cp, state):
       state.cruiseState.available and (cp.openpilotLongitudinalControl or not state.cruiseState.enabled) and
       state.gearShifter == structs.CarState.GearShifter.drive and
       not state.regenBraking and
-      not state.doorOpen and not state.seatbeltUnlatched and not state.accFaulted and
+      not state.doorOpen and  not state.accFaulted and
       not state.vehicleSensorsInvalid and not state.steeringDisengage and not state.buttonEvents)
   except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
     return False
@@ -242,7 +241,7 @@ def temporary_eps_pedal_recovery(cp, state):
       (state.brakePressed or state.gasPressed) and not state.steerFaultTemporary and not state.steerFaultPermanent and
       state.canValid and not state.canTimeout and state.cruiseState.available and not state.cruiseState.enabled and
       state.gearShifter == structs.CarState.GearShifter.drive and not state.regenBraking and
-      not state.doorOpen and not state.seatbeltUnlatched and not state.accFaulted and
+      not state.doorOpen and  not state.accFaulted and
       not state.vehicleSensorsInvalid and not state.steeringDisengage and not state.buttonEvents)
   except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
     return False
@@ -263,7 +262,7 @@ def physical_cancel_lateral_allowed(cp, cs, intent, native, *, settings, previou
       now_ns - source_ns <= AXIS_MAX_AGE_NS and now_ns - intent.observedMonoTime <= INTENT_MAX_AGE_NS and
       intent.validUntilMonoTime - intent.observedMonoTime <= SAFETY_MAX_AGE_NS and
       cs.canValid and not cs.canTimeout and cs.cruiseState.available and not cs.steerFaultTemporary and
-      not cs.steerFaultPermanent and not cs.accFaulted and not cs.doorOpen and not cs.seatbeltUnlatched and
+      not cs.steerFaultPermanent and not cs.accFaulted and not cs.doorOpen and
       not cs.vehicleSensorsInvalid and cs.gearShifter == structs.CarState.GearShifter.drive and
       (not any(settings.cancel_actions) and any(event.type == ButtonType.cancel for event in cs.buttonEvents) or
        allow_brake and cs.brakePressed and not cs.gasPressed and

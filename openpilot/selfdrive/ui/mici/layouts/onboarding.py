@@ -325,7 +325,7 @@ class TrainingGuide(NavWidget):
       return lambda: gui_app.push_widget(self._steps[i]) if i < len(self._steps) else completed_callback()
 
     steps: list[Callable[..., Widget]] = [TrainingGuideAttentionNotice, TrainingGuideEngage, TrainingGuideMaxSpeed, TrainingGuideLaneChange]
-    steps += [TrainingGuidePreDMTutorial, TrainingGuideDMTutorial, TrainingGuideRecordFront]
+    steps += [TrainingGuideRecordFront]
     self._steps: list[Widget] = [step(continue_callback=next_step(i + 1)) for i, step in enumerate(steps)]
 
     self._child(self._steps[0])

@@ -91,7 +91,7 @@ def test_reverse_off_source_gap_preserves_only_existing_intent_and_original_dead
   assert not any((decision.desired_lateral, decision.desired_longitudinal, decision.lateral_active, decision.longitudinal_active))
 
 
-@pytest.mark.parametrize('fault', ['drive', 'park', 'unknown', 'can', 'timeout', 'eps', 'sensors', 'acc', 'door', 'belt',
+@pytest.mark.parametrize('fault', ['drive', 'park', 'unknown', 'can', 'timeout', 'eps', 'sensors', 'acc', 'door',
                                   'steering_disengage', 'main_off', 'button', 'cp', 'producer', 'epoch', 'session',
                                   'fault_session', 'critical', 'axis_active', 'axis_request', 'source', 'sequence',
                                   'axis_expired', 'events_invalid', 'event_fault', 'event_cancel', 'native_request',

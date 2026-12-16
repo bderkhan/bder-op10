@@ -88,7 +88,7 @@ class AvailabilityPause:
           healthy is not None and not any((healthy.requestedLateral, healthy.lateralAllowed,
                                           healthy.requestedLongitudinal, healthy.longitudinalAllowed)) and
           cs.cruiseState.available and not cs.cruiseState.enabled and
-          not (cs.brakePressed or cs.regenBraking or cs.doorOpen or cs.seatbeltUnlatched or cs.buttonEvents) and
+          not (cs.brakePressed or cs.regenBraking or cs.doorOpen or cs.buttonEvents) and
           transport.forward_gear_allowed(cp, cs.gearShifter) and not any(event.userDisable for event in events)):
         from opendbc.car.gm.values import is_bolt_euv_longitudinal
         # A timed-out Card request can already be neutral while Selfdrive is

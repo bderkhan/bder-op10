@@ -294,6 +294,12 @@ def hardware_thread(end_event, hw_queue, power_telemetry: PowerTelemetry) -> Non
   last_uptime_ts: float = time.monotonic()
 
   HARDWARE.initialize_hardware()
+
+  # clear stale update/connectivity alerts left by a previous install;
+  # the updater is not part of this fork, so these alerts are never re-set
+  for stale_alert in ("Offroad_ConnectivityNeeded", "Offroad_ConnectivityNeededPrompt", "Offroad_UpdateFailed"):
+    set_offroad_alert(stale_alert, False)
+
   thermal_config = HARDWARE.get_thermal_config()
 
   fan_controller = FanController(int(1./DT_HW))
@@ -426,7 +432,7 @@ def hardware_thread(end_event, hw_queue, power_telemetry: PowerTelemetry) -> Non
     # **** starting logic ****
 
     timing.mark("startup_conditions")
-    startup_conditions["up_to_date"] = params.get("Offroad_ConnectivityNeeded") is None or params.get_bool("DisableUpdates") or params.get_bool("SnoozeUpdate")
+    startup_conditions["up_to_date"] = True
     startup_conditions["no_excessive_actuation"] = params.get("Offroad_ExcessiveActuation") is None
     startup_conditions["not_uninstalling"] = not params.get_bool("DoUninstall")
     startup_conditions["accepted_terms"] = params.get("HasAcceptedTerms") == terms_version

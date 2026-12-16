@@ -137,7 +137,7 @@ def stock_lateral_fault_proof(self, CS, message, now_ns):
     return None
   samples = getattr(self, 'car_state_samples', ()) or ((CS, True),)
   if any(not valid or not sample.canValid or sample.canTimeout or sample.steerFaultPermanent or
-      sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or sample.seatbeltUnlatched or
+      sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or 
       sample.brakePressed or sample.regenBraking or sample.gasPressed or physical_cancel(sample, self.CP) or
       not _forward_gear_allowed(self.CP, sample.gearShifter) for sample, valid in samples):
     return None
@@ -272,7 +272,7 @@ def ordinary_source_availability(self, CS, now_ns, native=None, *, replay: bool,
   samples = getattr(self, 'car_state_samples', ()) or ((CS,
     bool(getattr(self, 'car_state_retained_valid', False) or held_metadata)),)
   if any(not valid or not sample.canValid or sample.canTimeout or sample.steerFaultPermanent or
-         sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or sample.seatbeltUnlatched or
+         sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or 
          (sample.brakePressed or sample.regenBraking) and not held_pedal or
          sample.gasPressed and not (toyota_pedal or stock_gas or ford_gas or toyota_gas) or
          (stock_gas or ford_gas or toyota_gas) and sample.gasPressed != accepted_state.gasPressed or physical_cancel(sample, self.CP) or
@@ -381,7 +381,7 @@ def fresh_ordinary_lag_continuation(self, CS, intent, native, now_ns):
       return False
   samples = getattr(self, 'car_state_samples', ()) or ((CS, True),)
   return not any(not valid or not sample.canValid or sample.canTimeout or sample.steerFaultPermanent or
-    sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or sample.seatbeltUnlatched or
+    sample.steerFaultTemporary or sample.accFaulted or sample.doorOpen or 
     sample.brakePressed or sample.regenBraking or sample.gasPressed or physical_cancel(sample, self.CP) or
     not _forward_gear_allowed(self.CP, sample.gearShifter)
     for sample, valid in samples)

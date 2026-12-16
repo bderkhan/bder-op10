@@ -63,6 +63,9 @@ class TestUnpublishedBranch(unittest.TestCase):
 
     self.updated.run = run
 
+  # official-origin preference is removed in this fork; updates always
+  # come from the installed repo's own origin
+  @unittest.skip("official origin preference removed in this fork")
   def test_official_fallback_and_recovery_use_the_same_metadata_host_for_fetch(self):
     from openpilot.starpilot.software.update_sources import GITHUB, GITLAB
 

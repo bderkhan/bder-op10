@@ -116,7 +116,7 @@ class LongitudinalExtension:
       can_resume = (context.toyota_brake_release and not should_stop and not context.force_stop_braking and
                     math.isfinite(a_target) and a_target >= 0.1 and CS.canValid and not CS.canTimeout and
                     CS.cruiseState.available and CS.cruiseState.enabled and not CS.stockAeb and not CS.accFaulted and
-                    not CS.brakePressed and not CS.gasPressed and not CS.doorOpen and not CS.seatbeltUnlatched and
+                    not CS.brakePressed and not CS.gasPressed and not CS.doorOpen and 
                     not CS.steerFaultTemporary and not CS.steerFaultPermanent and
                     CS.gearShifter in (car.CarState.GearShifter.drive, car.CarState.GearShifter.sport))
       return LongCtrlState.pid if can_resume else LongCtrlState.stopping

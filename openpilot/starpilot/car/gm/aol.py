@@ -114,7 +114,7 @@ def held_gm_lateral_pedal(owner, cs) -> bool:
     not getattr(owner, 'aol_dm_lateral_inhibit', False) and
     cs.cruiseState.available and (cs.brakePressed or cs.regenBraking) and
     not cs.steeringDisengage and not cs.gasPressed and
-    not cs.seatbeltUnlatched and not physical_cancel(cs, owner.CP) and
+    not physical_cancel(cs, owner.CP) and
     (not cs.brakePressed or cs.standstill or cs.vEgo >= settings.pause_brake_mps))
 
 
@@ -142,7 +142,7 @@ def gm_lateral_pedal_source_zero(feedback, cp, cs, axis, native, now_ns, *, prod
                       car.CarState.GearShifter.sport, car.CarState.GearShifter.brake,
                       car.CarState.GearShifter.manumatic) and
     (cs.brakePressed or cs.regenBraking) and not cs.doorOpen and not cs.steeringDisengage and
-    not cs.gasPressed and not cs.seatbeltUnlatched and
+    not cs.gasPressed and
     not physical_cancel(cs, cp) and native is not None and
     native.requestedLateral and native.lateralAllowed)
 
@@ -363,7 +363,7 @@ def cold_main_readiness(cp, cs, native, events, *, recovering=False):
       not event.immediateDisable and not event.softDisable) for event in events) and
     cs.canValid and not cs.canTimeout and cs.cruiseState.available and
     not cs.steerFaultTemporary and not cs.steerFaultPermanent and not cs.accFaulted and
-    not cs.doorOpen and not cs.seatbeltUnlatched and not cs.steeringDisengage and
+    not cs.doorOpen and not cs.steeringDisengage and
     native is not None and native.pandaInventory and
     not native.requestedLateral and not native.lateralAllowed and
     not native.requestedLongitudinal and not native.longitudinalAllowed)
@@ -375,7 +375,7 @@ def main_off_idle_native_baseline(cp, cs, axis, native, events, *, producer):
   from openpilot.cereal import log
   return bool(qualified_gm(cp) and aol_enabled(cp) and cs.canValid and not cs.canTimeout and
     not cs.cruiseState.available and not cs.steerFaultTemporary and not cs.steerFaultPermanent and
-    not cs.accFaulted and not cs.doorOpen and not cs.seatbeltUnlatched and not cs.steeringDisengage and
+    not cs.accFaulted and not cs.doorOpen and not cs.steeringDisengage and
     cs.gearShifter in (car.CarState.GearShifter.drive, car.CarState.GearShifter.low,
                       car.CarState.GearShifter.sport, car.CarState.GearShifter.brake,
                       car.CarState.GearShifter.manumatic) and
@@ -555,7 +555,7 @@ def retained_physical_longitudinal_intent(feedback, sm, cp, cs, axis, now_ns, *,
   if (not sm.seen['onroadEvents'] or not sm.valid['onroadEvents'] or not sm.alive['onroadEvents'] or
       not 0 < event_ns <= now_ns or now_ns - event_ns > 1_500_000_000 or
       any(e.immediateDisable or e.softDisable and not
-          ((cs.seatbeltUnlatched or prior_belt_proof) and e.name == log.OnroadEvent.EventName.seatbeltNotLatched and
+          ((prior_belt_proof) and e.name == log.OnroadEvent.EventName.seatbeltNotLatched and
            e.noEntry and not e.userDisable) for e in sm['onroadEvents'])):
     return None
   native = independent_lateral_health(sm, cp, cs, feedback.session, now_ns)

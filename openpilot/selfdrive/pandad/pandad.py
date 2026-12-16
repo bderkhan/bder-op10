@@ -110,6 +110,12 @@ def main() -> None:
         HARDWARE.recover_internal_panda()
       count += 1
 
+      # a missing panda is not fatal: like a normal install, the device
+      # stays usable (offroad UI up) and we retry until one appears
+      if not Panda.wait_for_panda(None, timeout=5):
+        time.sleep(5)
+        continue
+
       # Flash all Pandas in DFU mode
       for serial in PandaDFU.list():
         cloudlog.info(f"Panda in DFU mode found, flashing recovery {serial}")
@@ -122,6 +128,12 @@ def main() -> None:
         flash_rivian_long(panda_serials)
         # find the internal supported panda (e.g. skip external Black Panda)
         panda_serials = check_panda_support(panda_serials)
+
+        # no supported internal panda: not fatal, retry until one appears
+        if len(panda_serials) == 0:
+          cloudlog.warning("no supported internal panda found, retrying")
+          time.sleep(5)
+          continue
 
         assert len(panda_serials) == 1
         cloudlog.info(f"{len(panda_serials)} panda found, connecting - {panda_serials}")
@@ -139,6 +151,7 @@ def main() -> None:
       cloudlog.exception("pandad.protocol_mismatch")
     except Exception:
       cloudlog.exception("pandad.uncaught_exception")
+      time.sleep(5)
 
 
 if __name__ == "__main__":

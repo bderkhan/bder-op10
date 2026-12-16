@@ -54,9 +54,46 @@ def flash_panda() -> None:
 tici_flash_last_attempt = -30.0
 
 
+def _wait_internal_tici_panda(timeout: float = 10.0) -> str | None:
+  """Wait for the internal panda on its fixed USB port; return its serial."""
+  usb = Path("/sys/bus/usb/devices/1-1.2")
+  deadline = time.monotonic() + timeout
+  while time.monotonic() < deadline:
+    try:
+      serial = (usb / "serial").read_text().strip()
+    except OSError:
+      serial = ""
+    if serial:
+      return serial
+    time.sleep(0.1)
+  return None
+
+
 def flash_tici_panda(firmware: Path) -> bool:
   """Flash the internal tici F4 panda from any state. Returns True on success."""
   bootstub = firmware.parent / "bootstub.panda.bin"
+
+  # App-mode flash first: reset with BOOT0 low so the chip re-enumerates
+  # running whatever it already has, then flash through it. ROM-DFU
+  # enumeration can fail (EPROTO) on some units and wedge the panda
+  # off-bus, so DFU is only the fallback.
+  try:
+    cloudlog.warning("tici panda: app-mode flash")
+    HARDWARE.reset_internal_panda()
+    serial = _wait_internal_tici_panda()
+    if serial is not None and Panda.wait_for_panda(serial, timeout=10):
+      with Panda(serial, cli=False) as p:
+        p.flash(fn=firmware)
+      HARDWARE.reset_internal_panda()
+      cloudlog.warning("done flashing tici panda (app-mode)")
+      return True
+    cloudlog.warning("tici panda didn't enumerate after reset; trying DFU")
+  except Exception:
+    cloudlog.exception("tici panda app-mode flash failed; trying DFU")
+    HARDWARE.reset_internal_panda()
+
+  # Fallback: reflash bootstub + app from the ST ROM bootloader. Works from
+  # any state the panda can be in.
   try:
     cloudlog.warning("tici panda: recovering into DFU")
     HARDWARE.recover_internal_panda()
@@ -79,7 +116,7 @@ def flash_tici_panda(firmware: Path) -> bool:
       p.flash(fn=firmware)
 
     HARDWARE.reset_internal_panda()
-    cloudlog.warning("done flashing tici panda")
+    cloudlog.warning("done flashing tici panda (DFU)")
     return True
   except Exception:
     cloudlog.exception("tici panda flash failed")

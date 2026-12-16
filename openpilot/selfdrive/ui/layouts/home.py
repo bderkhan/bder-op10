@@ -2,6 +2,7 @@ import time
 import raylib_nb as rl
 from enum import IntEnum
 from openpilot.common.params import Params
+from openpilot.selfdrive.modeld.helpers import DRIVING_MODEL_NAME
 from openpilot.selfdrive.ui.widgets.offroad_alerts import UpdateAlert, OffroadAlert
 from openpilot.selfdrive.ui.widgets.prime import PrimeWidget
 from openpilot.selfdrive.ui.widgets.setup import SetupWidget
@@ -13,6 +14,10 @@ from openpilot.system.ui.widgets import Widget
 
 HEADER_HEIGHT = 80
 HEAD_BUTTON_FONT_SIZE = 40
+MODEL_LABEL_HEIGHT = 36
+MODEL_LABEL_FONT_SIZE = 32
+MODEL_LABEL_SPACING = 16
+MODEL_LABEL_COLOR = rl.Color(255, 255, 255, int(255 * 0.65))
 CONTENT_MARGIN = 40
 SPACING = 25
 RIGHT_COLUMN_WIDTH = 750
@@ -41,6 +46,7 @@ class HomeLayout(Widget):
     self.update_available = False
     self.alert_count = 0
     self._version_text = ""
+    self._model_text = f"Driving model: {DRIVING_MODEL_NAME}"
     self._prev_update_available = False
     self._prev_alerts_present = False
     self._notification_image: str | None = None
@@ -49,6 +55,7 @@ class HomeLayout(Widget):
     self.content_rect = rl.Rectangle(0, 0, 0, 0)
     self.left_column_rect = rl.Rectangle(0, 0, 0, 0)
     self.right_column_rect = rl.Rectangle(0, 0, 0, 0)
+    self.model_label_rect = rl.Rectangle(0, 0, 0, 0)
 
     self.update_notif_rect = rl.Rectangle(0, 0, 200, HEADER_HEIGHT - 10)
     self.alert_notif_rect = rl.Rectangle(0, 0, 220, HEADER_HEIGHT - 10)
@@ -93,16 +100,27 @@ class HomeLayout(Widget):
     elif self.current_state == HomeLayoutState.ALERTS:
       self._render_alerts_view()
 
+    self._render_footer()
+
   def _update_state(self):
     self.header_rect = rl.Rectangle(
       self._rect.x + CONTENT_MARGIN, self._rect.y + CONTENT_MARGIN, self._rect.width - 2 * CONTENT_MARGIN, HEADER_HEIGHT
     )
 
     content_y = self._rect.y + CONTENT_MARGIN + HEADER_HEIGHT + SPACING
-    content_height = self._rect.height - CONTENT_MARGIN - HEADER_HEIGHT - SPACING - CONTENT_MARGIN
+    content_height = (
+      self._rect.height - CONTENT_MARGIN - HEADER_HEIGHT - SPACING - MODEL_LABEL_SPACING - MODEL_LABEL_HEIGHT - CONTENT_MARGIN
+    )
 
     self.content_rect = rl.Rectangle(
       self._rect.x + CONTENT_MARGIN, content_y, self._rect.width - 2 * CONTENT_MARGIN, content_height
+    )
+
+    self.model_label_rect = rl.Rectangle(
+      self._rect.x + CONTENT_MARGIN,
+      content_y + content_height + MODEL_LABEL_SPACING,
+      self._rect.width - 2 * CONTENT_MARGIN,
+      MODEL_LABEL_HEIGHT,
     )
 
     left_width = self.content_rect.width - RIGHT_COLUMN_WIDTH - SPACING
@@ -187,6 +205,9 @@ class HomeLayout(Widget):
 
   def _render_right_column(self):
     self._setup_widget.render(self.right_column_rect)
+
+  def _render_footer(self):
+    gui_label(self.model_label_rect, self._model_text, MODEL_LABEL_FONT_SIZE, MODEL_LABEL_COLOR, alignment=TextAlignment.RIGHT)
 
   def _refresh(self):
     self._version_text = self._get_version_text()

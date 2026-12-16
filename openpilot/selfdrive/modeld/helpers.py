@@ -6,6 +6,7 @@ from openpilot.common.hardware import AGNOS
 from openpilot.common.hardware.usb import CHESTNUT_USB_PRODUCT, USB_DEVICES_PATH, is_chestnut_usb_id
 
 MODELS_DIR = Path(__file__).resolve().parent / 'models'
+DRIVING_MODEL_NAME = "Scarab"
 
 
 def modeld_pkl_path(chestnut: bool):

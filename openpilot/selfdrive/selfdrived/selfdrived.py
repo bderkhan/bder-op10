@@ -294,7 +294,7 @@ class SelfdriveD:
     # Observational only. Do not cache this qualification for authority decisions.
 
     # Determine startup event
-    self.startup_event = EventName.startup if build_metadata.standard_startup else EventName.startupMaster
+    self.startup_event = EventName.startup
     if HARDWARE.get_device_type() == 'mici':
       self.startup_event = None
     if not car_recognized:

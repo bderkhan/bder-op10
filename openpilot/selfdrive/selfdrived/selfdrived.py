@@ -202,7 +202,10 @@ class SelfdriveD:
     # driverMonitoringState") and blocking engagement minutes into a drive (seen 2026-12-17).
     # selfdrived still consumes the packet (DM defaults apply when absent), it just never gates
     # process health on it — same tolerance our openpilot-1.0 forks already ship.
-    ignore = self.sensor_packets + self.gps_packets + ['alertDebug', 'lateralManeuverPlan', 'laneChangeAssistWire', 'starpilotLongitudinalPlan', 'driverMonitoringState']
+    # cabinCameraState is also check-ignored: the DM processes that consumed cabin frames
+    # are not run, so an unused cabin camera glitch must not raise cameraMalfunction/
+    # cameraFrameRate no-entry (the post-init auto-ignore only covers narrow/wide road).
+    ignore = self.sensor_packets + self.gps_packets + ['alertDebug', 'lateralManeuverPlan', 'laneChangeAssistWire', 'starpilotLongitudinalPlan', 'driverMonitoringState', 'cabinCameraState']
     if self.aol_replay:
       ignore += ['aolIntentWire']
     if self.axis_transport_required:
@@ -922,11 +925,13 @@ class SelfdriveD:
         now_ns = self.aol_car_state_log_ns if REPLAY and self.aol_car_state_log_ns else time.monotonic_ns()
         all_valid = all_valid and current_native(self.sm, self.CP, now_ns=now_ns,
                                                 axis_session_id=self.aol_session_id) is not None
-      # 20 s init window (was 6 s): a fully-powered-off tici boots with everything cold
-      # (modeld ~26 s model load, DM model, torque params); 6 s armed commIssue no-entry on
-      # services that were merely still starting. Extra window only delays the gate, it does
-      # not weaken it — commIssue still fires after this window on a real process failure.
-      timed_out = self.sm.frame * DT_CTRL > 20.
+      # 35 s init window (was 6 s stock, 20 s interim): a fully-powered-off tici boots
+      # with modeld's small-model cold load at ~26 s plus a 3-5 s four-hop cascade
+      # (modeld -> calibrationd -> locationd -> lagd/torqued recent_avg_dt flush); the
+      # shorter windows armed commIssue no-entry on services that were merely still
+      # starting. all_valid still exits init the moment every service passes, so warm
+      # boots are unaffected; a real process failure still fires commIssue after this.
+      timed_out = self.sm.frame * DT_CTRL > 35.
       if all_valid or timed_out or (SIMULATION and not REPLAY):
         available_streams = VisionIpcClient.available_streams("camerad", block=False)
         for stream, service in ((VisionStreamType.VISION_STREAM_NARROW_ROAD, 'narrowRoadCameraState'),

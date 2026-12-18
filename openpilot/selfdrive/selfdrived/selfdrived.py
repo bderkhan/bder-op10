@@ -196,7 +196,13 @@ class SelfdriveD:
     self.car_state_poller = messaging.Poller() if self.aol_replay and self.axis_transport_required else None
     self.car_state_sock = messaging.sub_sock('carState', poller=self.car_state_poller, timeout=20)
 
-    ignore = self.sensor_packets + self.gps_packets + ['alertDebug', 'lateralManeuverPlan', 'laneChangeAssistWire', 'starpilotLongitudinalPlan']
+    # driverMonitoringState is deliberately check-ignored: on tici cold boots the DM chain
+    # (dmonitoringmodeld model load + cabin camera warmup) routinely exceeds the selfdrived
+    # init window, arming commIssue no-entry ("Communication Issue Between Processes /
+    # driverMonitoringState") and blocking engagement minutes into a drive (seen 2026-12-17).
+    # selfdrived still consumes the packet (DM defaults apply when absent), it just never gates
+    # process health on it — same tolerance our openpilot-1.0 forks already ship.
+    ignore = self.sensor_packets + self.gps_packets + ['alertDebug', 'lateralManeuverPlan', 'laneChangeAssistWire', 'starpilotLongitudinalPlan', 'driverMonitoringState']
     if self.aol_replay:
       ignore += ['aolIntentWire']
     if self.axis_transport_required:
@@ -916,7 +922,11 @@ class SelfdriveD:
         now_ns = self.aol_car_state_log_ns if REPLAY and self.aol_car_state_log_ns else time.monotonic_ns()
         all_valid = all_valid and current_native(self.sm, self.CP, now_ns=now_ns,
                                                 axis_session_id=self.aol_session_id) is not None
-      timed_out = self.sm.frame * DT_CTRL > 6.
+      # 20 s init window (was 6 s): a fully-powered-off tici boots with everything cold
+      # (modeld ~26 s model load, DM model, torque params); 6 s armed commIssue no-entry on
+      # services that were merely still starting. Extra window only delays the gate, it does
+      # not weaken it — commIssue still fires after this window on a real process failure.
+      timed_out = self.sm.frame * DT_CTRL > 20.
       if all_valid or timed_out or (SIMULATION and not REPLAY):
         available_streams = VisionIpcClient.available_streams("camerad", block=False)
         for stream, service in ((VisionStreamType.VISION_STREAM_NARROW_ROAD, 'narrowRoadCameraState'),

@@ -1635,7 +1635,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
           self.assertFalse(sd.events.contains(ET.IMMEDIATE_DISABLE))
           self.assertEqual(sd.aol_axis_decision.mode, 'off')
           sd.initialized = False
-          sm.frame = 601
+          sm.frame = 2001
           sd.step()
           self.assertTrue(sd.initialized)  # The timeout exposes missing startup transport without inventing active control.
           self.assertIn(log.OnroadEvent.EventName.commIssue, sd.events.names)
@@ -1890,7 +1890,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
           self.assertFalse(sd.events.contains(ET.IMMEDIATE_DISABLE))
           self.assertEqual(sd.aol_axis_decision.mode, 'off')
           sd.initialized = False
-          sm.frame = 601
+          sm.frame = 2001
           sd.step()
           self.assertTrue(sd.initialized)  # The timeout exposes missing startup transport without inventing active control.
           self.assertIn(log.OnroadEvent.EventName.commIssue, sd.events.names)

@@ -562,7 +562,7 @@ def physical_observer(sm, cp, collector, now_ns, *, distinguish_pending=False):
     collector._physical_pose_context = None
     return None
 
-  services = ('deviceMotion', 'extrinsicsCalibration', 'carState', 'lateralDelay', 'driverMonitoringState')
+  services = ('deviceMotion', 'extrinsicsCalibration', 'carState', 'lateralDelay')
   if not sm.all_checks(list(services)):
     return reject()
   try:
@@ -778,7 +778,7 @@ def original_source_pose_observer(sm, cp, collector, now_ns, *, distinguish_pend
     collector.reset_original_source_capture('original_source_unavailable')
     return None
 
-  services = ('deviceMotion', 'extrinsicsCalibration', 'carState', 'driverMonitoringState')
+  services = ('deviceMotion', 'extrinsicsCalibration', 'carState')
   if not sm.all_checks(list(services)):
     return reject('receiver_health')
   try:

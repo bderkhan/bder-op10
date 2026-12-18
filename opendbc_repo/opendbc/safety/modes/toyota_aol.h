@@ -163,7 +163,12 @@ static uint8_t toyota_aol_permission(void) {
       (!toyota_camera_2aa() || !toyota_camera_2aa_ambiguous) &&
       (!toyota_prius_filter() || !toyota_prius_sdsu_ambiguous) && (!toyota_dsu_bypass || !toyota_bypass_ambiguous)) {
     permission = request & 1U;
-    if (!toyota_aol_stock && controls_allowed && toyota_aol_belt && !gas_pressed && !brake_pressed &&
+    // belt gate removed (bder mod set): the panda used to withhold the AOL longitudinal
+    // permission bit (0x2) when the driver seatbelt was unlatched, tripping
+    // controlsMismatch on engage-without-belt; matches the Python-side seatbelt event
+    // already stripped in f251c02331. All other conditions kept (gas/brake, doors,
+    // drive gear, main, EPS, sdsu/dsu checks).
+    if (!toyota_aol_stock && controls_allowed && !gas_pressed && !brake_pressed &&
         (!toyota_sdsu_status || toyota_sdsu_control) && (!toyota_dsu_bypass || (toyota_bypass_control && !toyota_bypass_aeb))) {
       permission |= request & 2U;
     }

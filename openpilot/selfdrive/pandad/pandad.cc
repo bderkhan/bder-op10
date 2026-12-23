@@ -439,14 +439,15 @@ void process_peripheral_state(Panda *panda, PubMaster *pm, bool no_fan_control, 
     }
 
     // IR LED output disabled: always drive IR power to zero
+    static uint64_t ir_zero_tick = 0;
     ir_pwr = 0;
 
-    if (ir_pwr != prev_ir_pwr || sm.frame % 100 == 0) {
-      int16_t ir_panda = util::map_val(ir_pwr, 0, 100, 0, MAX_IR_PANDA_VAL);
-      panda->set_ir_pwr(ir_panda);
-      Hardware::set_ir_power(ir_pwr);
+    if (ir_pwr != prev_ir_pwr || sm.frame % 100 == 0 || (ir_zero_tick % 100) == 0) {
+      panda->set_ir_pwr(0);
+      Hardware::set_ir_power(0);
       prev_ir_pwr = ir_pwr;
     }
+    ++ir_zero_tick;
   }
 }
 
@@ -470,6 +471,8 @@ void pandad_run(std::vector<Panda *> &pandas) {
   PubMaster pm({"can", "pandaStates", "peripheralState", "aolSafetyWire"});
   PandaSafety panda_safety(pandas);
   Panda *peripheral_panda = pandas[0];
+  peripheral_panda->set_ir_pwr(0);
+  Hardware::set_ir_power(0);
   Panda *previous_aol_owner = nullptr;
   bool engaged = false;
   bool is_onroad = false;

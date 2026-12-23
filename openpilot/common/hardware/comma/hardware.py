@@ -133,13 +133,15 @@ class HardwareComma(HardwareBase):
     if self.get_device_type() in ("tici", "tizi"):
       return
 
-    value = int((percent / 100) * 300)
-    with open("/sys/class/leds/led:switch_2/brightness", "w") as f:
-      f.write("0\n")
-    with open("/sys/class/leds/led:torch_2/brightness", "w") as f:
-      f.write(f"{value}\n")
-    with open("/sys/class/leds/led:switch_2/brightness", "w") as f:
-      f.write(f"{value}\n")
+    # IR LED output disabled on mici: always drive PMI8998 torch/switch off
+    for path in ("/sys/class/leds/led:switch_2/brightness", "/sys/class/leds/led:torch_2/brightness"):
+      try:
+        with open(path, "w") as f:
+          f.write("0\n")
+      except PermissionError:
+        sudo_write("0", path)
+      except OSError:
+        pass
 
   def get_network_type(self):
     try:
@@ -374,6 +376,9 @@ class HardwareComma(HardwareBase):
     # Ensure fan gpio is enabled so fan runs until shutdown, also turned on at boot by the ABL
     gpio_init(GPIO.SOM_ST_IO, True)
     gpio_set(GPIO.SOM_ST_IO, True)
+
+    # Ensure front IR LED is off at boot on mici before pandad starts
+    self.set_ir_power(0)
 
     # *** IRQ config ***
 

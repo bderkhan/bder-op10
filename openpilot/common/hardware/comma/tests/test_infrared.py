@@ -14,14 +14,33 @@ def test_panda_owns_comma_three_infrared(device):
   opened.assert_not_called()
 
 
-def test_comma_four_retains_soc_infrared():
+@pytest.mark.parametrize('percent', [0, 50, 100])
+def test_comma_four_always_disables_soc_infrared(percent):
   hardware = HardwareComma.__new__(HardwareComma)
   hardware.get_device_type = Mock(return_value='mici')
   with patch('builtins.open', mock_open()) as opened:
-    hardware.set_ir_power(50)
+    hardware.set_ir_power(percent)
   assert [call.args[0] for call in opened.call_args_list] == [
     '/sys/class/leds/led:switch_2/brightness',
     '/sys/class/leds/led:torch_2/brightness',
-    '/sys/class/leds/led:switch_2/brightness',
   ]
-  assert [call.args[0] for call in opened().write.call_args_list] == ['0\n', '150\n', '150\n']
+  assert [call.args[0] for call in opened().write.call_args_list] == ['0\n', '0\n']
+
+
+def test_comma_four_infrared_permission_fallback():
+  hardware = HardwareComma.__new__(HardwareComma)
+  hardware.get_device_type = Mock(return_value='mici')
+  with patch('builtins.open', side_effect=PermissionError), \
+       patch('openpilot.common.hardware.comma.hardware.sudo_write') as sudo_write:
+    hardware.set_ir_power(100)
+  assert [call.args for call in sudo_write.call_args_list] == [
+    ('0', '/sys/class/leds/led:switch_2/brightness'),
+    ('0', '/sys/class/leds/led:torch_2/brightness'),
+  ]
+
+
+def test_comma_four_infrared_missing_sysfs_is_safe():
+  hardware = HardwareComma.__new__(HardwareComma)
+  hardware.get_device_type = Mock(return_value='mici')
+  with patch('builtins.open', side_effect=FileNotFoundError):
+    hardware.set_ir_power(100)

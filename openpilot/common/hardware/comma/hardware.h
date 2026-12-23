@@ -53,15 +53,15 @@ public:
   }
 
   static void set_ir_power(int percent) {
+    (void)percent;
     auto device = get_device_type();
     if (device == cereal::InitData::DeviceType::TICI || device == cereal::InitData::DeviceType::TIZI) {
       return;
     }
 
-    int value = util::map_val(std::clamp(percent, 0, 100), 0, 100, 0, 300);
+    // IR LED output disabled on mici: always drive PMI8998 torch/switch off
     std::ofstream("/sys/class/leds/led:switch_2/brightness") << 0 << "\n";
-    std::ofstream("/sys/class/leds/led:torch_2/brightness") << value << "\n";
-    std::ofstream("/sys/class/leds/led:switch_2/brightness") << value << "\n";
+    std::ofstream("/sys/class/leds/led:torch_2/brightness") << 0 << "\n";
   }
 
   static std::map<std::string, std::string> get_init_logs(bool route_log = false) {
